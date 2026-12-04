@@ -4,7 +4,7 @@ import sqlite3
 import uuid
 from datetime import datetime
 import click
-from flask import Flask, render_template, request, jsonify, session, redirect
+from flask import Flask, Response, render_template, request, jsonify, session, redirect
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
@@ -155,6 +155,58 @@ def add_school_command(slug, name, password):
 
     os.makedirs(os.path.join(UPLOAD_FOLDER, clean_slug), exist_ok=True)
     click.echo(f"Created school '{name.strip()}' at /s/{clean_slug}")
+
+
+@app.route("/sw.js")
+def service_worker():
+    sw_code = """
+const CACHE_NAME = "backtrack-shell-v1";
+const STATIC_ASSETS = [
+  "/static/manifest.json",
+  "/static/icon-192.png",
+  "/static/icon-512.png"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (STATIC_ASSETS.includes(url.pathname)) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => cached || fetch(event.request))
+    );
+    return;
+  }
+
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
+  );
+});
+"""
+    return Response(
+        sw_code.strip(),
+        mimetype="application/javascript",
+        headers={"Service-Worker-Allowed": "/"},
+    )
 
 
 @app.route("/")

@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% if school %}{{ school.name }} &mdash; BACKTRACK{% else %}BACKTRACK{% endif %}</title>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BACKTRACK">
+    <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
@@ -916,116 +923,119 @@
     }
 
     async function loadItems() {
-        const res = await fetch(`/api/items?school=${encodeURIComponent(SCHOOL_SLUG)}`);
-        if (!res.ok) return;
-        allItems = await res.json();
-        renderItems();
-    }
+        const grid = document.getElementById('itemsGrid');
+        if (!grid) return;
 
-    function escapeHtml(str) {
-        return String(str || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+        try {
+            const res = await fetch(`/api/items?school=${encodeURIComponent(SCHOOL_SLUG)}`);
+            if (!res.ok) throw new Error('Failed to load items');
+            allItems = await res.json();
+            renderItems();
+        } catch (err) {
+            console.error('Error loading items:', err);
+            grid.innerHTML = `<p style="color: var(--text-muted);">Unable to load items right now.</p>`;
+        }
     }
 
     function renderItems() {
-        const query = document.getElementById('searchInput').value.toLowerCase();
-        const status = document.getElementById('statusFilter').value;
-        const category = document.getElementById('categoryFilter').value;
         const grid = document.getElementById('itemsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const categoryFilter = document.getElementById('categoryFilter');
+        if (!grid || !searchInput || !statusFilter || !categoryFilter) return;
 
-        const filtered = allItems.filter(item => {
-            const matchesSearch = item.title.toLowerCase().includes(query) ||
-                                  item.description.toLowerCase().includes(query) ||
-                                  item.location.toLowerCase().includes(query);
-            const matchesStatus = status === 'all' || item.status === status;
-            const matchesCategory = category === 'all' || item.category === category;
-            return matchesSearch && matchesStatus && matchesCategory;
+        const q = searchInput.value.trim().toLowerCase();
+        const statusVal = statusFilter.value;
+        const catVal = categoryFilter.value;
+
+        const filtered = allItems.filter((item) => {
+            const matchesStatus = statusVal === 'all' || item.status === statusVal;
+            const matchesCat = catVal === 'all' || item.category === catVal;
+            const haystack = [
+                item.title,
+                item.category,
+                item.location,
+                item.description,
+                item.contact
+            ].filter(Boolean).join(' ').toLowerCase();
+            const matchesQuery = !q || haystack.includes(q);
+            return matchesStatus && matchesCat && matchesQuery;
         });
 
-        if (filtered.length === 0) {
-            grid.innerHTML = `<p style="color: var(--text-muted);">No items match your filters right now.</p>`;
+        if (!filtered.length) {
+            grid.innerHTML = `<p style="color: var(--text-muted);">No matching items found.</p>`;
             return;
         }
 
-        grid.innerHTML = filtered.map(item => {
-            const imageBlock = item.image_url
-                ? `<div class="card-image-wrap" data-lightbox="${escapeHtml(item.image_url)}">
-                       <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}">
-                       <span class="staff-photo-tag">Office Photo &bull; Click to zoom</span>
+        grid.innerHTML = filtered.map((item) => {
+            const statusClass = item.status === 'found'
+                ? 'badge-found'
+                : item.status === 'lost'
+                    ? 'badge-lost'
+                    : 'badge-claimed';
+            const statusLabel = item.status === 'found'
+                ? 'Found'
+                : item.status === 'lost'
+                    ? 'Missing'
+                    : 'Returned';
+
+            const photoHtml = item.image_url
+                ? `<div class="card-image-wrap" onclick="openLightbox('${escapeAttr(item.image_url)}')">
+                        <img src="${escapeAttr(item.image_url)}" alt="${escapeAttr(item.title)}">
+                        <span class="staff-photo-tag">Photo</span>
                    </div>`
                 : '';
 
-            let footerAction = '';
-            if (isAdmin) {
-                footerAction = `
-                    <div class="card-actions">
+            const adminButtons = isAdmin
+                ? `<div class="card-actions">
                         ${item.status !== 'claimed'
-                            ? `<button type="button" class="btn-claim" data-claim-id="${item.id}">Mark Returned</button>`
-                            : `<span style="color: var(--found-text); font-weight: 600;">Returned</span>`
-                        }
-                        <button type="button" class="btn-delete" data-delete-id="${item.id}">Delete</button>
-                    </div>
-                `;
-            } else {
-                footerAction = item.status === 'found'
-                    ? `<span class="pickup-note">Claim at Office</span>`
-                    : item.status === 'claimed'
-                        ? `<span style="color: var(--claimed-text); font-weight: 600;">Returned</span>`
-                        : `<span style="color: var(--text-muted);">Turn in to Office</span>`;
-            }
+                            ? `<button type="button" class="btn-claim" onclick="markClaimed(${item.id})">Mark Returned</button>`
+                            : ''}
+                        <button type="button" class="btn-delete" onclick="deleteItem(${item.id})">Delete</button>
+                   </div>`
+                : `<span class="pickup-note">${item.status === 'claimed' ? 'Returned' : escapeHtml(item.contact || 'School Office')}</span>`;
 
             return `
-                <div class="card">
-                    <div>
-                        ${imageBlock}
-                        <div class="card-body">
-                            <div class="card-top">
-                                <span class="badge badge-${escapeHtml(item.status)}">
-                                    ${item.status === 'found' ? 'Found' : item.status === 'lost' ? 'Missing' : 'Returned'}
-                                </span>
-                                <span class="card-date">${escapeHtml(item.date)}</span>
-                            </div>
-                            <h3>${escapeHtml(item.title)}</h3>
-                            <div class="card-meta">${escapeHtml(item.category)} &bull; ${escapeHtml(item.location)}</div>
-                            <p class="card-desc">${escapeHtml(item.description)}</p>
+                <article class="card">
+                    ${photoHtml}
+                    <div class="card-body">
+                        <div class="card-top">
+                            <span class="badge ${statusClass}">${statusLabel}</span>
+                            <span class="card-date">${escapeHtml(item.date_label || '')}</span>
                         </div>
+                        <h3>${escapeHtml(item.title)}</h3>
+                        <div class="card-meta">${escapeHtml(item.category)} &bull; ${escapeHtml(item.location)}</div>
+                        <p class="card-desc">${escapeHtml(item.description)}</p>
                     </div>
                     <div class="card-footer">
-                        <span style="color: var(--text-muted);"><strong>Info:</strong> ${escapeHtml(item.contact)}</span>
-                        ${footerAction}
+                        <span>${isAdmin ? escapeHtml(item.contact || '') : escapeHtml(item.category)}</span>
+                        ${adminButtons}
                     </div>
-                </div>
+                </article>
             `;
         }).join('');
-
-        grid.querySelectorAll('[data-lightbox]').forEach(el => {
-            el.addEventListener('click', () => openLightbox(el.getAttribute('data-lightbox')));
-        });
-        grid.querySelectorAll('[data-claim-id]').forEach(btn => {
-            btn.addEventListener('click', () => markClaimed(Number(btn.getAttribute('data-claim-id'))));
-        });
-        grid.querySelectorAll('[data-delete-id]').forEach(btn => {
-            btn.addEventListener('click', () => deleteItem(Number(btn.getAttribute('data-delete-id'))));
-        });
     }
 
     async function submitItem(e) {
         e.preventDefault();
+        const status = isAdmin ? document.getElementById('itemStatus').value : 'lost';
+        const title = document.getElementById('itemTitle').value.trim();
+        const category = document.getElementById('itemCategory').value;
+        const location = document.getElementById('itemLocation').value.trim();
+        const description = document.getElementById('itemDesc').value.trim();
+        const contact = document.getElementById('itemContact').value.trim();
+        const photoFile = document.getElementById('itemPhoto').files[0];
+
         const formData = new FormData();
         formData.append('school', SCHOOL_SLUG);
-        formData.append('status', isAdmin ? document.getElementById('itemStatus').value : 'lost');
-        formData.append('title', document.getElementById('itemTitle').value);
-        formData.append('category', document.getElementById('itemCategory').value);
-        formData.append('location', document.getElementById('itemLocation').value);
-        formData.append('description', document.getElementById('itemDesc').value);
-        formData.append('contact', document.getElementById('itemContact').value);
-
-        const photoInput = document.getElementById('itemPhoto');
-        if (isAdmin && photoInput.files.length > 0) {
-            formData.append('photo', photoInput.files[0]);
+        formData.append('status', status);
+        formData.append('title', title);
+        formData.append('category', category);
+        formData.append('location', location);
+        formData.append('description', description);
+        formData.append('contact', contact);
+        if (photoFile) {
+            formData.append('photo', photoFile);
         }
 
         const res = await fetch('/api/items', {
@@ -1034,49 +1044,69 @@
         });
 
         if (res.ok) {
-            document.getElementById('reportForm').reset();
             closeModal('reportModal');
-            loadItems();
+            await loadItems();
         } else {
-            const err = await res.json();
-            alert(err.error || 'Could not save item.');
+            alert('Could not submit item. Please check your details and try again.');
         }
     }
 
-    async function markClaimed(id) {
-        await fetch(`/api/items/${id}/claim`, {
+    async function markClaimed(itemId) {
+        const res = await fetch(`/api/items/${itemId}/claim`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ school: SCHOOL_SLUG })
         });
-        loadItems();
+        if (res.ok) {
+            await loadItems();
+        }
     }
 
-    async function deleteItem(id) {
-        await fetch(`/api/items/${id}`, {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ school: SCHOOL_SLUG })
+    async function deleteItem(itemId) {
+        const res = await fetch(`/api/items/${itemId}?school=${encodeURIComponent(SCHOOL_SLUG)}`, {
+            method: 'DELETE'
         });
-        loadItems();
+        if (res.ok) {
+            await loadItems();
+        }
     }
 
-    function openLightbox(src) {
-        document.getElementById('lightboxImg').src = src;
+    function openLightbox(url) {
+        const img = document.getElementById('lightboxImg');
+        if (img) img.src = url;
         openModal('lightboxModal');
     }
 
     function openModal(id) {
-        document.getElementById(id).classList.add('open');
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
     }
 
     function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+        return escapeHtml(str);
+    }
+
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+        });
     }
 
     init();
 </script>
-{% endif %}
-
 </body>
 </html>
