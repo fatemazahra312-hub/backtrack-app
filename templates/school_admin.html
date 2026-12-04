@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Student Accounts &mdash; BACKTRACK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #F9FAFB;
+            color: #0F172A;
+            line-height: 1.5;
+        }
+
+        header {
+            background-color: #0F172A;
+            color: #FFFFFF;
+            padding: 1.1rem 2rem;
+            border-bottom: 4px solid #0284C7;
+        }
+
+        .nav-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-lockup {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+        }
+
+        .logo-wordmark {
+            font-family: 'Roboto Slab', Georgia, serif;
+            font-weight: 700;
+            font-size: 1.7rem;
+            letter-spacing: 0.04em;
+            color: #FFFFFF;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-wordmark span {
+            color: #38BDF8;
+        }
+
+        .header-links {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            color: #E2E8F0;
+            text-decoration: none;
+            font-size: 0.88rem;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.48rem 0.85rem;
+            border-radius: 7px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+        }
+
+        main {
+            max-width: 680px;
+            margin: 2.2rem auto;
+            padding: 0 1.25rem;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-top: 4px solid #0284C7;
+            border-radius: 12px;
+            padding: 1.75rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.45rem;
+            margin-bottom: 0.35rem;
+            color: #0F172A;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            margin-bottom: 0.85rem;
+            color: #0F172A;
+        }
+
+        .sub {
+            color: #475569;
+            font-size: 0.92rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: #0F172A;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.65rem 0.8rem;
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            font-size: 0.95rem;
+            background: #F9FAFB;
+        }
+
+        .btn-primary {
+            padding: 0.7rem 1.15rem;
+            border-radius: 7px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: #0284C7;
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background: #0369A1;
+        }
+
+        .msg-err {
+            background: #FEE2E2;
+            color: #991B1B;
+            padding: 0.7rem 0.9rem;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+        }
+
+        .msg-ok {
+            background: #DCFCE7;
+            color: #166534;
+            padding: 0.7rem 0.9rem;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.5rem;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        th {
+            color: #475569;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .pill-warn {
+            background: #FEF3C7;
+            color: #92400E;
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+        }
+
+        .pill-ok {
+            background: #DCFCE7;
+            color: #166534;
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="nav-inner">
+        <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
+            <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
+                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
+                <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
+                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
+                <path d="M10 34H22C24.5 34 26.8 33 28.4 31.3"
+                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
+                <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
+                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
+                <circle cx="32.5" cy="32.5" r="4" fill="#38BDF8"/>
+            </svg>
+            <div class="logo-wordmark">BACK<span>TRACK</span></div>
+        </a>
+        <div class="header-links">
+            <a href="/" class="nav-btn">Home</a>
+            <a href="/student" class="nav-btn">Student Login</a>
+            <a href="/staff" class="nav-btn">Staff Portal</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="card">
+        <h1>School Student Account Creator</h1>
+        <p class="sub">Teachers and school staff create student logins here. Every new student starts with the default password (<strong>{{ default_student_password }}</strong>) and can change it later.</p>
+
+        {% if error_msg %}
+            <div class="msg-err">{{ error_msg }}</div>
+        {% endif %}
+        {% if info_msg %}
+            <div class="msg-ok">{{ info_msg }}</div>
+        {% endif %}
+
+        {% if not authorized %}
+        <form method="POST" action="/school-admin">
+            <input type="hidden" name="post_type" value="staff_auth">
+            <div class="form-group">
+                <label for="auth_school">Select School</label>
+                <select id="auth_school" name="school" required>
+                    {% for s in schools %}
+                        <option value="{{ s.slug }}" {% if s.slug == selected_slug %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="auth_staff_id">Teacher / Staff ID</label>
+                <input type="text" id="auth_staff_id" name="staff_id" placeholder="e.g., STF-101" required>
+            </div>
+
+            <div class="form-group">
+                <label for="auth_password">Staff Password</label>
+                <input type="password" id="auth_password" name="password" placeholder="Enter your staff password" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Verify Staff &amp; Manage Students</button>
+        </form>
+        {% else %}
+        <form method="POST" action="/school-admin">
+            <input type="hidden" name="post_type" value="create_student">
+            <div class="form-group">
+                <label for="school">School</label>
+                <select id="school" name="school" required>
+                    {% for s in schools %}
+                        <option value="{{ s.slug }}" {% if s.slug == selected_slug %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="admission_no">Student Admission No.</label>
+                <input type="text" id="admission_no" name="admission_no" placeholder="e.g., ADM-2026-1042" required>
+            </div>
+
+            <div class="form-group">
+                <label for="student_name">Student Name</label>
+                <input type="text" id="student_name" name="student_name" placeholder="e.g., Aarav Sharma">
+            </div>
+
+            <div class="form-group">
+                <label for="class_section">Class &amp; Section</label>
+                <input type="text" id="class_section" name="class_section" placeholder="e.g., Class 10-B">
+            </div>
+
+            <div class="form-group">
+                <label for="initial_password">Default Password (leave blank to use <strong>{{ default_student_password }}</strong>)</label>
+                <input type="text" id="initial_password" name="initial_password" placeholder="{{ default_student_password }}">
+            </div>
+
+            <button type="submit" class="btn-primary">Create Student Account</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if authorized %}
+    <div class="card">
+        <h2>Created Student Accounts</h2>
+        {% if students %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Admission No.</th>
+                    <th>Name</th>
+                    <th>Class</th>
+                    <th>Password Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for st in students %}
+                <tr>
+                    <td><strong>{{ st.admission_no }}</strong></td>
+                    <td>{{ st.student_name or "&mdash;" }}</td>
+                    <td>{{ st.class_section or "&mdash;" }}</td>
+                    <td>
+                        {% if st.must_change_password == 1 %}
+                            <span class="pill-warn">Default Password</span>
+                        {% else %}
+                            <span class="pill-ok">Customized</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="sub" style="margin-bottom: 0;">No student accounts created for this school yet.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</main>
+</body>
+</html>
