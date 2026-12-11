@@ -16,7 +16,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-baby-blue: #EBF5FF;
+            --bg-baby-blue: #E6F2FF;
+            --bg-baby-light: #F2F8FF;
             --card-white: #FFFFFF;
             --navy-deep: #0F2547;
             --navy-hover: #1A365D;
@@ -25,7 +26,8 @@
             --butter-soft: #FEF9C3;
             --text-navy: #0F2547;
             --text-muted: #475569;
-            --border-blue: #BFDBFE;
+            --border-navy: #0F2547;
+            --border-blue: #93C5FD;
             --found-bg: #DCFCE7;
             --found-text: #166534;
             --lost-bg: #FEE2E2;
@@ -38,11 +40,16 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            border-radius: 0 !important;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
-            background: linear-gradient(180deg, #DCEEFF 0%, var(--bg-baby-blue) 45%, #F5F9FF 100%);
+            background-color: var(--bg-baby-blue);
+            background-image:
+                linear-gradient(to right, rgba(15, 37, 71, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 37, 71, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
             color: var(--text-navy);
             line-height: 1.5;
             min-height: 100vh;
@@ -55,11 +62,10 @@
             border-bottom: 4px solid var(--butter-yellow);
             position: relative;
             z-index: 10;
-            box-shadow: 0 4px 16px rgba(15, 37, 71, 0.14);
         }
 
         .nav-inner {
-            max-width: 1080px;
+            max-width: 1120px;
             margin: 0 auto;
             display: flex;
             flex-wrap: wrap;
@@ -86,7 +92,7 @@
             font-family: 'Roboto Slab', Georgia, serif;
             font-weight: 700;
             font-size: 1.75rem;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
             line-height: 1;
             display: flex;
             align-items: center;
@@ -101,13 +107,13 @@
         }
 
         .school-pill {
-            background: rgba(253, 224, 71, 0.16);
-            border: 1px solid rgba(253, 224, 71, 0.45);
-            color: var(--butter-soft);
-            font-size: 0.82rem;
-            font-weight: 600;
-            padding: 0.28rem 0.75rem;
-            border-radius: 999px;
+            background: var(--butter-yellow);
+            color: var(--navy-deep);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.28rem 0.7rem;
         }
 
         .header-actions {
@@ -120,50 +126,52 @@
         .header-select {
             background-color: var(--navy-hover);
             color: #FFFFFF;
-            border: 1px solid rgba(191, 219, 254, 0.35);
-            padding: 0.56rem 0.85rem;
-            border-radius: 8px;
+            border: 1.5px solid var(--butter-yellow);
+            padding: 0.54rem 0.85rem;
             font-size: 0.88rem;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
         }
 
         .btn-primary {
             background-color: var(--butter-yellow);
             color: var(--navy-deep);
-            font-weight: 700;
-            border: 1px solid #EAB308;
-            padding: 0.65rem 1.25rem;
-            border-radius: 8px;
+            font-weight: 800;
+            border: 2px solid var(--navy-deep);
+            padding: 0.62rem 1.25rem;
             cursor: pointer;
-            font-size: 0.94rem;
-            transition: all 0.15s ease;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
             text-decoration: none;
             display: inline-block;
-            box-shadow: 0 2px 8px rgba(15, 37, 71, 0.12);
+            box-shadow: 3px 3px 0 var(--navy-deep);
         }
 
         .btn-primary:hover {
             background-color: var(--butter-yellow-hover);
-            transform: translateY(-1px);
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--navy-deep);
         }
 
         .btn-staff {
-            background-color: rgba(255, 255, 255, 0.1);
-            color: #E0F2FE;
-            border: 1px solid rgba(191, 219, 254, 0.32);
-            padding: 0.58rem 0.95rem;
-            border-radius: 8px;
+            background-color: transparent;
+            color: #FFFFFF;
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            padding: 0.56rem 0.95rem;
             cursor: pointer;
-            font-size: 0.86rem;
-            font-weight: 600;
-            transition: all 0.15s ease;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            transition: all 0.12s ease;
             text-decoration: none;
         }
 
         .btn-staff:hover {
-            background-color: rgba(255, 255, 255, 0.18);
-            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.12);
+            border-color: var(--butter-yellow);
+            color: var(--butter-yellow);
         }
 
         .btn-staff.logged-in {
@@ -173,117 +181,329 @@
         }
 
         main {
-            max-width: 1080px;
+            max-width: 1120px;
             margin: 0 auto;
-            padding: 2rem 1.5rem 3rem;
+            padding: 2.25rem 1.5rem 3.5rem;
         }
 
-        main.centered-main {
-            min-height: calc(100vh - 82px);
+        /* Homepage Editorial Grid */
+        .home-hero {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.75rem;
+            align-items: stretch;
+            margin-bottom: 2.25rem;
+        }
+
+        @media (max-width: 860px) {
+            .home-hero {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hero-copy-box {
+            background: var(--card-white);
+            border: 2px solid var(--navy-deep);
+            box-shadow: 6px 6px 0 var(--navy-deep);
+            padding: 2.2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hero-kicker {
+            display: inline-block;
+            align-self: flex-start;
+            background: var(--butter-yellow);
+            color: var(--navy-deep);
+            border: 1.5px solid var(--navy-deep);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.28rem 0.75rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .hero-copy-box h1 {
+            font-family: 'Roboto Slab', Georgia, serif;
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--navy-deep);
+            line-height: 1.15;
+            margin-bottom: 0.85rem;
+        }
+
+        .hero-subtext {
+            font-size: 0.98rem;
+            color: var(--text-muted);
+            margin-bottom: 1.65rem;
+            max-width: 48ch;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 2px solid var(--navy-deep);
+            background: var(--bg-baby-light);
+        }
+
+        .stat-cell {
+            padding: 0.85rem 1rem;
+            border-right: 2px solid var(--navy-deep);
+        }
+
+        .stat-cell:last-child {
+            border-right: none;
+        }
+
+        .stat-num {
+            display: block;
+            font-family: 'Roboto Slab', Georgia, serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--navy-deep);
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .access-panel {
+            background: var(--navy-deep);
+            color: #FFFFFF;
+            border: 2px solid var(--navy-deep);
+            box-shadow: 6px 6px 0 var(--butter-yellow);
+            padding: 2rem 1.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .access-panel-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--butter-yellow);
+            margin-bottom: 0.35rem;
+        }
+
+        .access-panel h2 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin-bottom: 1.25rem;
+        }
+
+        .role-tiles {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .role-tile {
+            background: var(--card-white);
+            border: 2px solid var(--butter-yellow);
+            padding: 1.15rem 1.25rem;
+            text-decoration: none;
+            color: var(--navy-deep);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            transition: transform 0.12s ease, background 0.12s ease;
+        }
+
+        .role-tile:hover {
+            background: var(--butter-soft);
+            transform: translateX(4px);
+        }
+
+        .role-tile-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .role-icon-box {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-baby-blue);
+            border: 2px solid var(--navy-deep);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding-top: 2rem;
-            padding-bottom: 3rem;
+            flex-shrink: 0;
         }
 
-        .hero-gate {
-            width: 100%;
-            max-width: 620px;
-            margin: 0 auto;
-            text-align: center;
-            background: var(--card-white);
-            border: 1px solid var(--border-blue);
-            border-top: 6px solid var(--navy-deep);
-            border-radius: 18px;
-            padding: 2.25rem 1.75rem;
-            box-shadow: 0 16px 36px rgba(15, 37, 71, 0.08);
-        }
-
-        .hero-badge {
-            display: inline-block;
-            background: var(--butter-soft);
+        .role-tile-label {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 800;
             color: var(--navy-deep);
-            border: 1px solid var(--butter-yellow);
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            padding: 0.3rem 0.85rem;
-            border-radius: 999px;
-            margin-bottom: 0.9rem;
         }
 
-        .hero-gate h1 {
-            font-size: 1.95rem;
+        .role-tile-sub {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .role-arrow {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--navy-deep);
+        }
+
+        .access-note {
+            margin-top: 1.15rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            color: #CBD5E1;
+        }
+
+        /* How it Works Strip */
+        .section-block {
+            margin-bottom: 2.25rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--navy-deep);
+            padding-bottom: 0.45rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--navy-deep);
+        }
+
+        .section-header span {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 760px) {
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .step-card {
+            background: var(--card-white);
+            border: 2px solid var(--navy-deep);
+            padding: 1.25rem;
+            box-shadow: 4px 4px 0 var(--navy-deep);
+        }
+
+        .step-num {
+            display: inline-block;
+            background: var(--butter-yellow);
+            border: 1.5px solid var(--navy-deep);
+            color: var(--navy-deep);
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 0.15rem 0.55rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .step-card h3 {
+            font-size: 1rem;
             font-weight: 800;
             color: var(--navy-deep);
             margin-bottom: 0.35rem;
         }
 
-        .hero-prompt {
-            font-size: 1rem;
-            font-weight: 500;
+        .step-card p {
+            font-size: 0.86rem;
             color: var(--text-muted);
-            margin-bottom: 1.85rem;
         }
 
-        .role-tiles {
+        /* School Directory Grid */
+        .schools-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(200px, 240px));
-            justify-content: center;
-            gap: 1.4rem;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
         }
 
-        @media (max-width: 540px) {
-            .role-tiles {
-                grid-template-columns: 1fr;
-                max-width: 260px;
-                margin: 0 auto;
-            }
-        }
-
-        .role-tile {
-            background: var(--bg-baby-blue);
-            border: 1.5px solid var(--border-blue);
-            border-top: 5px solid var(--navy-deep);
-            border-radius: 14px;
-            padding: 1.55rem 1.2rem 1.35rem;
-            box-shadow: 0 6px 18px rgba(15, 37, 71, 0.07);
-            cursor: pointer;
-            text-decoration: none;
-            color: var(--navy-deep);
+        .school-card {
+            background: var(--card-white);
+            border: 2px solid var(--navy-deep);
+            box-shadow: 4px 4px 0 var(--navy-deep);
+            padding: 1.25rem;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 0.85rem;
-            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+            justify-content: space-between;
+            gap: 1rem;
         }
 
-        .role-tile:hover {
-            transform: translateY(-3px);
-            background: #FFFFFF;
-            box-shadow: 0 12px 26px rgba(15, 37, 71, 0.12);
-            border-top-color: var(--butter-yellow-hover);
+        .school-card h3 {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--navy-deep);
+            margin-bottom: 0.35rem;
         }
 
-        .role-tile-label {
-            font-size: 1.05rem;
+        .school-counts {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .mini-tag {
+            font-size: 0.74rem;
             font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border: 1px solid var(--navy-deep);
+            background: var(--bg-baby-light);
             color: var(--navy-deep);
         }
 
-        .role-tile-sub {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: -0.5rem;
+        .mini-tag.yellow {
+            background: var(--butter-soft);
         }
 
+        .school-card-link {
+            display: inline-block;
+            text-align: center;
+            background: var(--navy-deep);
+            color: var(--butter-yellow);
+            font-weight: 700;
+            font-size: 0.84rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.55rem 0.9rem;
+            text-decoration: none;
+        }
+
+        .school-card-link:hover {
+            background: var(--navy-hover);
+        }
+
+        /* Portal View Styles */
         .info-banner {
             background: var(--card-white);
-            border: 1px solid var(--border-blue);
-            border-left: 5px solid var(--butter-yellow);
-            border-radius: 10px;
+            border: 2px solid var(--navy-deep);
+            border-left: 8px solid var(--butter-yellow);
             padding: 0.95rem 1.2rem;
             margin-bottom: 1.5rem;
             display: flex;
@@ -293,7 +513,7 @@
             gap: 0.75rem;
             font-size: 0.9rem;
             color: var(--text-muted);
-            box-shadow: 0 2px 8px rgba(15, 37, 71, 0.04);
+            box-shadow: 4px 4px 0 var(--navy-deep);
         }
 
         .info-banner strong {
@@ -307,23 +527,21 @@
             margin-bottom: 1.75rem;
             background: var(--card-white);
             padding: 1rem;
-            border-radius: 12px;
-            border: 1px solid var(--border-blue);
-            box-shadow: 0 2px 10px rgba(15, 37, 71, 0.05);
+            border: 2px solid var(--navy-deep);
+            box-shadow: 4px 4px 0 var(--navy-deep);
         }
 
         .controls input, .controls select {
             padding: 0.65rem 0.9rem;
-            border: 1px solid var(--border-blue);
-            border-radius: 8px;
+            border: 1.5px solid var(--navy-deep);
             font-size: 0.94rem;
             color: var(--text-navy);
-            background: #F8FBFF;
+            background: var(--bg-baby-light);
         }
 
         .controls input:focus, .controls select:focus {
-            outline: 2px solid var(--navy-deep);
-            outline-offset: -1px;
+            outline: 2px solid var(--butter-yellow);
+            outline-offset: -2px;
             background: #FFFFFF;
         }
 
@@ -339,26 +557,25 @@
 
         .card {
             background: var(--card-white);
-            border: 1px solid var(--border-blue);
-            border-radius: 12px;
+            border: 2px solid var(--navy-deep);
             overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 4px 14px rgba(15, 37, 71, 0.06);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 4px 4px 0 var(--navy-deep);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
 
         .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(15, 37, 71, 0.1);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--navy-deep);
         }
 
         .card-image-wrap {
             width: 100%;
             height: 195px;
             background: var(--bg-baby-blue);
-            border-bottom: 1px solid var(--border-blue);
+            border-bottom: 2px solid var(--navy-deep);
             position: relative;
             overflow: hidden;
             cursor: zoom-in;
@@ -377,10 +594,11 @@
             left: 8px;
             background: var(--navy-deep);
             color: var(--butter-yellow);
+            border: 1px solid var(--butter-yellow);
             font-size: 0.72rem;
-            font-weight: 700;
-            padding: 0.22rem 0.58rem;
-            border-radius: 5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0.2rem 0.55rem;
         }
 
         .card-body {
@@ -399,10 +617,10 @@
 
         .badge {
             font-size: 0.74rem;
-            font-weight: 700;
+            font-weight: 800;
             text-transform: uppercase;
-            padding: 0.25rem 0.6rem;
-            border-radius: 5px;
+            padding: 0.22rem 0.55rem;
+            border: 1px solid var(--navy-deep);
             letter-spacing: 0.04em;
         }
 
@@ -424,11 +642,12 @@
         .card-date {
             font-size: 0.82rem;
             color: var(--text-muted);
+            font-weight: 600;
         }
 
         .card h3 {
             font-size: 1.12rem;
-            font-weight: 700;
+            font-weight: 800;
             margin-bottom: 0.35rem;
             color: var(--navy-deep);
         }
@@ -437,7 +656,7 @@
             font-size: 0.86rem;
             color: var(--text-muted);
             margin-bottom: 0.7rem;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .card-desc {
@@ -448,9 +667,9 @@
         }
 
         .card-footer {
-            border-top: 1px solid var(--border-blue);
+            border-top: 2px solid var(--navy-deep);
             padding: 0.85rem 1.25rem;
-            background: #F4F9FF;
+            background: var(--bg-baby-light);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -465,30 +684,29 @@
         }
 
         .btn-claim {
-            background: var(--navy-deep);
-            color: var(--butter-yellow);
-            border: none;
-            padding: 0.42rem 0.85rem;
-            border-radius: 6px;
+            background: var(--butter-yellow);
+            color: var(--navy-deep);
+            border: 1.5px solid var(--navy-deep);
+            padding: 0.38rem 0.75rem;
             cursor: pointer;
-            font-size: 0.82rem;
-            font-weight: 700;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
             white-space: nowrap;
         }
 
         .btn-claim:hover {
-            background: var(--navy-hover);
+            background: var(--butter-yellow-hover);
         }
 
         .btn-delete {
             background: #FEE2E2;
             color: #991B1B;
-            border: none;
-            padding: 0.42rem 0.7rem;
-            border-radius: 6px;
+            border: 1.5px solid #991B1B;
+            padding: 0.38rem 0.65rem;
             cursor: pointer;
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.8rem;
+            font-weight: 700;
         }
 
         .btn-delete:hover {
@@ -498,10 +716,9 @@
         .pickup-note {
             color: var(--navy-deep);
             background: var(--butter-soft);
-            border: 1px solid var(--butter-yellow);
-            padding: 0.22rem 0.55rem;
-            border-radius: 999px;
-            font-weight: 600;
+            border: 1.5px solid var(--navy-deep);
+            padding: 0.2rem 0.55rem;
+            font-weight: 700;
             font-size: 0.78rem;
         }
 
@@ -509,7 +726,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 37, 71, 0.65);
+            background: rgba(15, 37, 71, 0.7);
             align-items: center;
             justify-content: center;
             padding: 1rem;
@@ -522,19 +739,20 @@
 
         .modal {
             background: var(--card-white);
-            border-radius: 14px;
             width: 100%;
             max-width: 490px;
             max-height: 92vh;
             overflow-y: auto;
             padding: 1.75rem;
-            border-top: 6px solid var(--navy-deep);
-            box-shadow: 0 20px 35px rgba(15, 37, 71, 0.22);
+            border: 2px solid var(--navy-deep);
+            border-top: 8px solid var(--butter-yellow);
+            box-shadow: 8px 8px 0 var(--navy-deep);
         }
 
         .modal h2 {
             color: var(--navy-deep);
             font-size: 1.35rem;
+            font-weight: 800;
             margin-bottom: 0.25rem;
         }
 
@@ -551,7 +769,7 @@
         .form-group label {
             display: block;
             font-size: 0.86rem;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 0.35rem;
             color: var(--navy-deep);
         }
@@ -559,16 +777,14 @@
         .form-group input, .form-group select, .form-group textarea {
             width: 100%;
             padding: 0.62rem 0.75rem;
-            border: 1px solid var(--border-blue);
-            border-radius: 8px;
+            border: 1.5px solid var(--navy-deep);
             font-size: 0.94rem;
-            background: #F8FBFF;
+            background: var(--bg-baby-light);
             color: var(--text-navy);
         }
 
         .upload-box {
-            border: 1.5px dashed #60A5FA;
-            border-radius: 8px;
+            border: 2px dashed var(--navy-deep);
             padding: 0.9rem;
             background: var(--bg-baby-blue);
         }
@@ -589,8 +805,7 @@
             width: 100%;
             max-height: 170px;
             object-fit: cover;
-            border-radius: 6px;
-            border: 1px solid var(--border-blue);
+            border: 1.5px solid var(--navy-deep);
         }
 
         .modal-actions {
@@ -601,26 +816,25 @@
         }
 
         .btn-cancel {
-            background: transparent;
-            border: 1px solid var(--border-blue);
+            background: #FFFFFF;
+            border: 1.5px solid var(--navy-deep);
             padding: 0.6rem 1.05rem;
-            border-radius: 8px;
             cursor: pointer;
-            color: var(--text-muted);
-            font-weight: 500;
+            color: var(--navy-deep);
+            font-weight: 700;
         }
 
         .lightbox-img {
             max-width: 92vw;
             max-height: 86vh;
-            border-radius: 10px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 3px solid var(--butter-yellow);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
         }
 
         .not-found-card {
             background: var(--card-white);
-            border: 1px solid var(--border-blue);
-            border-radius: 12px;
+            border: 2px solid var(--navy-deep);
+            box-shadow: 6px 6px 0 var(--navy-deep);
             padding: 2rem;
             max-width: 540px;
             margin: 2rem auto;
@@ -642,7 +856,7 @@
                           stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
                     <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
                           stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <circle cx="32.5" cy="32.5" r="4" fill="#FDE047"/>
+                    <rect x="28.5" y="28.5" width="8" height="8" fill="#FDE047"/>
                 </svg>
                 <div class="logo-wordmark">
                     <span class="back">BACK</span><span class="track">TRACK</span>
@@ -663,41 +877,172 @@
             <button type="button" class="btn-staff" id="staffAuthBtn">Staff Login</button>
             <button type="button" class="btn-primary" id="postActionBtn">Report Lost Item</button>
         </div>
+        {% else %}
+        <div class="header-actions">
+            <a href="/student" class="btn-primary">Student Portal</a>
+        </div>
         {% endif %}
     </div>
 </header>
 
 {% if selector_mode %}
-<main class="centered-main">
-    <div class="hero-gate">
-        <span class="hero-badge">Campus Lost &amp; Found</span>
-        <h1>Left something behind? Let's trace it.</h1>
-        <p class="hero-prompt">Choose how you're logging in today:</p>
+<main>
+    <section class="home-hero">
+        <div class="hero-copy-box">
+            <div>
+                <span class="hero-kicker">Campus Lost &amp; Found Registry</span>
+                <h1>Left something behind? Let&rsquo;s trace it back.</h1>
+                <p class="hero-subtext">
+                    BACKTRACK connects school front offices and students in one searchable board&mdash;log found items with photos, file missing reports with your Admission No., and verify returns fast.
+                </p>
+            </div>
 
-        <div class="role-tiles">
-            <a href="/student" class="role-tile" id="studentRoleTile">
-                <svg width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <circle cx="40" cy="24" r="11" fill="#FEF9C3" stroke="#0F2547" stroke-width="3"/>
-                    <path d="M22 50C22 41.5 30 37 40 37C50 37 58 41.5 58 50" fill="#FDE047" stroke="#0F2547" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M18 54L40 60L62 54V67L40 73L18 67V54Z" fill="#FFFFFF" stroke="#0F2547" stroke-width="3" stroke-linejoin="round"/>
-                    <line x1="40" y1="60" x2="40" y2="73" stroke="#0F2547" stroke-width="3"/>
-                </svg>
-                <span class="role-tile-label">Student</span>
-                <span class="role-tile-sub">School &amp; Admission No.</span>
-            </a>
-
-            <a href="/staff?mode=login" class="role-tile" id="staffRoleTile">
-                <svg width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <rect x="14" y="46" width="24" height="22" rx="4" fill="#FEF9C3" stroke="#0F2547" stroke-width="3"/>
-                    <circle cx="26" cy="33" r="8" fill="#FDE047" stroke="#0F2547" stroke-width="3"/>
-                    <circle cx="56" cy="23" r="8" fill="#DBEAFE" stroke="#0F2547" stroke-width="3"/>
-                    <path d="M45 48C45 39.5 50 34 56 34C62 34 67 39.5 67 48V68H45V48Z" fill="#0F2547" stroke="#0F2547" stroke-width="3" stroke-linejoin="round"/>
-                </svg>
-                <span class="role-tile-label">Staff</span>
-                <span class="role-tile-sub">Staff ID &amp; Password</span>
-            </a>
+            <div class="stats-bar">
+                <div class="stat-cell">
+                    <span class="stat-num">{{ stats.found }}</span>
+                    <span class="stat-label">Found on Campus</span>
+                </div>
+                <div class="stat-cell">
+                    <span class="stat-num">{{ stats.lost }}</span>
+                    <span class="stat-label">Missing Reports</span>
+                </div>
+                <div class="stat-cell">
+                    <span class="stat-num">{{ stats.returned }}</span>
+                    <span class="stat-label">Returned</span>
+                </div>
+            </div>
         </div>
-    </div>
+
+        <aside class="access-panel">
+            <div>
+                <div class="access-panel-title">Portal Access</div>
+                <h2>Choose how you&rsquo;re logging in today</h2>
+
+                <div class="role-tiles">
+                    <a href="/student" class="role-tile" id="studentRoleTile">
+                        <div class="role-tile-left">
+                            <div class="role-icon-box">
+                                <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <circle cx="40" cy="24" r="11" fill="#FDE047" stroke="#0F2547" stroke-width="4"/>
+                                    <path d="M22 50C22 41.5 30 37 40 37C50 37 58 41.5 58 50" fill="#93C5FD" stroke="#0F2547" stroke-width="4"/>
+                                    <path d="M18 54L40 60L62 54V67L40 73L18 67V54Z" fill="#FFFFFF" stroke="#0F2547" stroke-width="4"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="role-tile-label">Student Sign In</span>
+                                <span class="role-tile-sub">School &amp; Admission No.</span>
+                            </div>
+                        </div>
+                        <span class="role-arrow">&rarr;</span>
+                    </a>
+
+                    <a href="/staff?mode=login" class="role-tile" id="staffRoleTile">
+                        <div class="role-tile-left">
+                            <div class="role-icon-box">
+                                <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <rect x="14" y="46" width="24" height="22" fill="#FDE047" stroke="#0F2547" stroke-width="4"/>
+                                    <circle cx="26" cy="33" r="8" fill="#93C5FD" stroke="#0F2547" stroke-width="4"/>
+                                    <circle cx="56" cy="23" r="8" fill="#FDE047" stroke="#0F2547" stroke-width="4"/>
+                                    <path d="M45 48C45 39.5 50 34 56 34C62 34 67 39.5 67 48V68H45V48Z" fill="#0F2547" stroke="#0F2547" stroke-width="4"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="role-tile-label">Staff Sign In</span>
+                                <span class="role-tile-sub">Staff ID &amp; Password</span>
+                            </div>
+                        </div>
+                        <span class="role-arrow">&rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="access-note">
+                Staff account registration requires a verified School Staff Passcode.
+            </div>
+        </aside>
+    </section>
+
+    <section class="section-block">
+        <div class="section-header">
+            <h2>How BACKTRACK Works</h2>
+            <span>3-Step Campus Recovery</span>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <span class="step-num">STEP 01</span>
+                <h3>Report or Log</h3>
+                <p>Students report missing items with their Admission No.; staff log found items with photos from the office desk.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-num">STEP 02</span>
+                <h3>Search by Room or Category</h3>
+                <p>Filter your school&rsquo;s board by lab, classroom, electronics, bottles, books, or ID cards in seconds.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-num">STEP 03</span>
+                <h3>Verify &amp; Return</h3>
+                <p>Visit the front office with your school ID to claim your item and have staff mark it as returned.</p>
+            </div>
+        </div>
+    </section>
+
+    {% if schools %}
+    <section class="section-block">
+        <div class="section-header">
+            <h2>Active School Portals</h2>
+            <span>{{ schools|length }} Campus{% if schools|length != 1 %}es{% endif %} Connected</span>
+        </div>
+        <div class="schools-grid">
+            {% for s in schools %}
+            <div class="school-card">
+                <div>
+                    <h3>{{ s.name }}</h3>
+                    <div class="school-counts">
+                        <span class="mini-tag yellow">{{ s.found_count or 0 }} Found</span>
+                        <span class="mini-tag">{{ s.lost_count or 0 }} Missing</span>
+                        <span class="mini-tag">{{ s.returned_count or 0 }} Returned</span>
+                    </div>
+                </div>
+                <a href="/s/{{ s.slug }}" class="school-card-link">Open {{ s.name }} Board &rarr;</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if recent_found %}
+    <section class="section-block">
+        <div class="section-header">
+            <h2>Recently Logged Found Items</h2>
+            <span>Latest Office Entries</span>
+        </div>
+        <div class="grid">
+            {% for item in recent_found %}
+            <article class="card">
+                {% if item.image_url %}
+                <div class="card-image-wrap" onclick="openLightbox('{{ item.image_url }}')">
+                    <img src="{{ item.image_url }}" alt="{{ item.title }}">
+                    <span class="staff-photo-tag">Office Photo</span>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="badge badge-found">Found</span>
+                        <span class="card-date">{{ item.date }}</span>
+                    </div>
+                    <h3>{{ item.title }}</h3>
+                    <div class="card-meta">{{ item.category }} &bull; {{ item.location }}</div>
+                    <p class="card-desc">{{ item.school_name }}</p>
+                </div>
+                <div class="card-footer">
+                    <span class="pickup-note">{{ item.school_name }}</span>
+                    <a href="/s/{{ item.school_slug }}" class="btn-claim">View Board</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
 </main>
 {% elif school_not_found or not school %}
 <main>
@@ -821,6 +1166,9 @@
     }
 
     async function init() {
+        const lightboxModal = document.getElementById('lightboxModal');
+        if (lightboxModal) lightboxModal.addEventListener('click', () => closeModal('lightboxModal'));
+
         if (!SCHOOL_SLUG) return;
 
         const headerSchoolSelect = document.getElementById('headerSchoolSelect');
@@ -833,7 +1181,6 @@
         const itemStatus = document.getElementById('itemStatus');
         const itemPhoto = document.getElementById('itemPhoto');
         const cancelReportBtn = document.getElementById('cancelReportBtn');
-        const lightboxModal = document.getElementById('lightboxModal');
 
         if (headerSchoolSelect) headerSchoolSelect.addEventListener('change', (e) => switchSchool(e.target.value));
         if (staffAuthBtn) staffAuthBtn.addEventListener('click', handleStaffBtn);
@@ -845,7 +1192,6 @@
         if (itemStatus) itemStatus.addEventListener('change', togglePhotoField);
         if (itemPhoto) itemPhoto.addEventListener('change', previewUpload);
         if (cancelReportBtn) cancelReportBtn.addEventListener('click', () => closeModal('reportModal'));
-        if (lightboxModal) lightboxModal.addEventListener('click', () => closeModal('lightboxModal'));
 
         try {
             const authRes = await fetch(`/api/auth/status?school=${encodeURIComponent(SCHOOL_SLUG)}`);
@@ -1032,7 +1378,7 @@
                     <div class="card-body">
                         <div class="card-top">
                             <span class="badge ${statusClass}">${statusLabel}</span>
-                            <span class="card-date">${escapeHtml(item.date_label || '')}</span>
+                            <span class="card-date">${escapeHtml(item.date || item.date_label || '')}</span>
                         </div>
                         <h3>${escapeHtml(item.title)}</h3>
                         <div class="card-meta">${escapeHtml(item.category)} &bull; ${escapeHtml(item.location)}</div>

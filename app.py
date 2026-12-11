@@ -168,7 +168,7 @@ def add_school_command(slug, name, password):
 @app.route("/sw.js")
 def service_worker():
     sw_code = """
-const CACHE_NAME = "backtrack-shell-v2";
+const CACHE_NAME = "backtrack-shell-v3";
 const STATIC_ASSETS = [
   "/static/manifest.json",
   "/static/icon-192.png",
@@ -220,13 +220,47 @@ self.addEventListener("fetch", (event) => {
 @app.route("/")
 def home():
     with get_db() as conn:
-        schools = conn.execute(
-            "SELECT slug, name FROM schools ORDER BY name ASC"
-        ).fetchall()
+        schools = conn.execute("""
+            SELECT s.id, s.slug, s.name,
+                   SUM(CASE WHEN i.status = 'found' THEN 1 ELSE 0 END) AS found_count,
+                   SUM(CASE WHEN i.status = 'lost' THEN 1 ELSE 0 END) AS lost_count,
+                   SUM(CASE WHEN i.status = 'claimed' THEN 1 ELSE 0 END) AS returned_count
+            FROM schools s
+            LEFT JOIN items i ON i.school_id = s.id
+            GROUP BY s.id, s.slug, s.name
+            ORDER BY s.name ASC
+        """).fetchall()
+
+        recent_found = conn.execute("""
+            SELECT i.title, i.category, i.location, i.date, i.image_url,
+                   s.name AS school_name, s.slug AS school_slug
+            FROM items i
+            JOIN schools s ON s.id = i.school_id
+            WHERE i.status = 'found'
+            ORDER BY i.id DESC
+            LIMIT 4
+        """).fetchall()
+
+        totals = conn.execute("""
+            SELECT
+                SUM(CASE WHEN status = 'found' THEN 1 ELSE 0 END) AS total_found,
+                SUM(CASE WHEN status = 'lost' THEN 1 ELSE 0 END) AS total_lost,
+                SUM(CASE WHEN status = 'claimed' THEN 1 ELSE 0 END) AS total_returned
+            FROM items
+        """).fetchone()
+
+    stats = {
+        "found": (totals["total_found"] or 0) if totals else 0,
+        "lost": (totals["total_lost"] or 0) if totals else 0,
+        "returned": (totals["total_returned"] or 0) if totals else 0,
+    }
+
     return render_template(
         "index.html",
         selector_mode=True,
         schools=[dict(row) for row in schools],
+        recent_found=[dict(row) for row in recent_found],
+        stats=stats,
         school=None,
         school_not_found=False,
     )
@@ -491,6 +525,8 @@ def school_portal(school_slug):
             "index.html",
             selector_mode=False,
             schools=[dict(row) for row in schools],
+            recent_found=[],
+            stats={"found": 0, "lost": 0, "returned": 0},
             school=None,
             school_not_found=True,
         ), 404
@@ -498,6 +534,8 @@ def school_portal(school_slug):
         "index.html",
         selector_mode=False,
         schools=[dict(row) for row in schools],
+        recent_found=[],
+        stats={"found": 0, "lost": 0, "returned": 0},
         school=dict(school),
         school_not_found=False,
     )
