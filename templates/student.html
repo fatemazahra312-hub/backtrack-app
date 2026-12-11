@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Sign In &mdash; BACKTRACK</title>
+    <title>Student Sign In - BACKTRACK</title>
     <link rel="manifest" href="/static/manifest.json">
     <meta name="theme-color" content="#0F2547">
     <meta name="mobile-web-app-capable" content="yes">
@@ -13,34 +13,41 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-baby-blue: #EBF5FF;
+            --bg-baby-blue: #E6F2FF;
             --card-white: #FFFFFF;
             --navy-deep: #0F2547;
             --navy-hover: #1A365D;
-            --butter-yellow: #FDE047;
-            --butter-yellow-hover: #FACC15;
-            --butter-soft: #FEF9C3;
+            --butter-yellow: #F5E8AA;
+            --butter-yellow-hover: #EAD784;
+            --butter-soft: #FAF3D2;
             --text-navy: #0F2547;
             --text-muted: #475569;
-            --border-blue: #BFDBFE;
+            --border-blue: #93C5FD;
             --error-bg: #FEE2E2;
             --error-text: #991B1B;
-            --info-bg: #FEF9C3;
+            --info-bg: #FAF3D2;
             --info-text: #0F2547;
+            --font-display: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            border-radius: 0 !important;
+            font-family: var(--font-body);
         }
 
         body {
-            background: linear-gradient(180deg, #DCEEFF 0%, var(--bg-baby-blue) 50%, #F5F9FF 100%);
+            background-color: var(--bg-baby-blue);
+            background-image:
+                linear-gradient(to right, rgba(15, 37, 71, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 37, 71, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
             color: var(--text-navy);
             min-height: 100vh;
             display: flex;
@@ -55,7 +62,7 @@
         }
 
         .nav-inner {
-            max-width: 1080px;
+            max-width: 1120px;
             margin: 0 auto;
             display: flex;
             justify-content: space-between;
@@ -71,9 +78,9 @@
         }
 
         .logo-wordmark {
-            font-family: 'Roboto Slab', Georgia, serif;
+            font-family: var(--font-display);
             font-weight: 700;
-            font-size: 1.75rem;
+            font-size: 1.8rem;
             letter-spacing: 0.04em;
             line-height: 1;
             display: flex;
@@ -92,7 +99,7 @@
             color: #E0F2FE;
             text-decoration: none;
             font-size: 0.9rem;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .back-link:hover {
@@ -111,16 +118,16 @@
             width: 100%;
             max-width: 440px;
             background: var(--card-white);
-            border: 1px solid var(--border-blue);
-            border-top: 6px solid var(--navy-deep);
-            border-radius: 16px;
+            border: 2px solid var(--navy-deep);
+            border-top: 8px solid var(--butter-yellow);
             padding: 2rem;
-            box-shadow: 0 14px 32px rgba(15, 37, 71, 0.09);
+            box-shadow: 6px 6px 0 var(--navy-deep);
         }
 
         h1 {
-            font-size: 1.45rem;
-            font-weight: 800;
+            font-family: var(--font-display);
+            font-size: 1.65rem;
+            font-weight: 700;
             color: var(--navy-deep);
             margin-bottom: 0.3rem;
         }
@@ -133,22 +140,21 @@
 
         .alert {
             padding: 0.75rem 0.9rem;
-            border-radius: 8px;
             font-size: 0.88rem;
             font-weight: 600;
             margin-bottom: 1rem;
+            border: 1.5px solid var(--navy-deep);
         }
 
         .alert-error {
             background: var(--error-bg);
             color: var(--error-text);
-            border: 1px solid #FCA5A5;
+            border-color: #991B1B;
         }
 
         .alert-info {
             background: var(--info-bg);
             color: var(--info-text);
-            border: 1px solid var(--butter-yellow);
         }
 
         .form-group {
@@ -166,16 +172,15 @@
         select, input {
             width: 100%;
             padding: 0.65rem 0.8rem;
-            border: 1px solid var(--border-blue);
-            border-radius: 8px;
+            border: 1.5px solid var(--navy-deep);
             font-size: 0.94rem;
             color: var(--text-navy);
-            background: #F8FBFF;
+            background: #F2F8FF;
         }
 
         select:focus, input:focus {
-            outline: 2px solid var(--navy-deep);
-            outline-offset: -1px;
+            outline: 2px solid var(--butter-yellow);
+            outline-offset: -2px;
             background: #FFFFFF;
         }
 
@@ -183,24 +188,28 @@
             width: 100%;
             background-color: var(--butter-yellow);
             color: var(--navy-deep);
-            border: 1px solid #EAB308;
+            border: 2px solid var(--navy-deep);
             padding: 0.75rem 1rem;
-            border-radius: 8px;
-            font-size: 0.96rem;
+            font-size: 0.92rem;
             font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
             cursor: pointer;
             margin-top: 0.35rem;
-            transition: all 0.15s ease;
+            box-shadow: 3px 3px 0 var(--navy-deep);
+            transition: all 0.12s ease;
         }
 
         .btn-submit:hover {
             background-color: var(--butter-yellow-hover);
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--navy-deep);
         }
 
         .footer-links {
             margin-top: 1.25rem;
             padding-top: 1rem;
-            border-top: 1px solid var(--border-blue);
+            border-top: 1.5px solid var(--navy-deep);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -231,7 +240,7 @@
                       stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
                 <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
                       stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <circle cx="32.5" cy="32.5" r="4" fill="#FDE047"/>
+                <rect x="28.5" y="28.5" width="8" height="8" fill="#F5E8AA"/>
             </svg>
             <div class="logo-wordmark">
                 <span class="back">BACK</span><span class="track">TRACK</span>
@@ -248,7 +257,7 @@
             <p class="subtitle">Update your student password before continuing to the portal.</p>
         {% else %}
             <h1>Student Sign In</h1>
-            <p class="subtitle">Sign in with your school, Admission No., and password.</p>
+            <p class="subtitle">Sign in with your school, admission number, and password.</p>
         {% endif %}
 
         {% if error_msg %}

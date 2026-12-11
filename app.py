@@ -168,7 +168,7 @@ def add_school_command(slug, name, password):
 @app.route("/sw.js")
 def service_worker():
     sw_code = """
-const CACHE_NAME = "backtrack-shell-v3";
+const CACHE_NAME = "backtrack-shell-v4";
 const STATIC_ASSETS = [
   "/static/manifest.json",
   "/static/icon-192.png",

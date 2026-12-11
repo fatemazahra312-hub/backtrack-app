@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if school %}{{ school.name }} &mdash; BACKTRACK{% else %}BACKTRACK{% endif %}</title>
+    <title>{% if school %}{{ school.name }} - BACKTRACK{% else %}BACKTRACK{% endif %}</title>
     <link rel="manifest" href="/static/manifest.json">
     <meta name="theme-color" content="#0F2547">
     <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-baby-blue: #E6F2FF;
@@ -21,9 +21,9 @@
             --card-white: #FFFFFF;
             --navy-deep: #0F2547;
             --navy-hover: #1A365D;
-            --butter-yellow: #FDE047;
-            --butter-yellow-hover: #FACC15;
-            --butter-soft: #FEF9C3;
+            --butter-yellow: #F5E8AA;
+            --butter-yellow-hover: #EAD784;
+            --butter-soft: #FAF3D2;
             --text-navy: #0F2547;
             --text-muted: #475569;
             --border-navy: #0F2547;
@@ -34,6 +34,8 @@
             --lost-text: #991B1B;
             --claimed-bg: #F1F5F9;
             --claimed-text: #475569;
+            --font-display: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         * {
@@ -41,7 +43,7 @@
             margin: 0;
             padding: 0;
             border-radius: 0 !important;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: var(--font-body);
         }
 
         body {
@@ -89,10 +91,10 @@
         }
 
         .logo-wordmark {
-            font-family: 'Roboto Slab', Georgia, serif;
+            font-family: var(--font-display);
             font-weight: 700;
-            font-size: 1.75rem;
-            letter-spacing: 0.05em;
+            font-size: 1.8rem;
+            letter-spacing: 0.04em;
             line-height: 1;
             display: flex;
             align-items: center;
@@ -140,7 +142,7 @@
             border: 2px solid var(--navy-deep);
             padding: 0.62rem 1.25rem;
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             text-transform: uppercase;
             letter-spacing: 0.03em;
             transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
@@ -186,7 +188,6 @@
             padding: 2.25rem 1.5rem 3.5rem;
         }
 
-        /* Homepage Editorial Grid */
         .home-hero {
             display: grid;
             grid-template-columns: 1.2fr 1fr;
@@ -226,8 +227,8 @@
         }
 
         .hero-copy-box h1 {
-            font-family: 'Roboto Slab', Georgia, serif;
-            font-size: 2.25rem;
+            font-family: var(--font-display);
+            font-size: 2.35rem;
             font-weight: 700;
             color: var(--navy-deep);
             line-height: 1.15;
@@ -259,8 +260,8 @@
 
         .stat-num {
             display: block;
-            font-family: 'Roboto Slab', Georgia, serif;
-            font-size: 1.55rem;
+            font-family: var(--font-display);
+            font-size: 1.7rem;
             font-weight: 700;
             color: var(--navy-deep);
             line-height: 1.1;
@@ -295,8 +296,9 @@
         }
 
         .access-panel h2 {
-            font-size: 1.45rem;
-            font-weight: 800;
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 700;
             margin-bottom: 1.25rem;
         }
 
@@ -364,11 +366,10 @@
             margin-top: 1.15rem;
             padding-top: 0.9rem;
             border-top: 1px solid rgba(255, 255, 255, 0.2);
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: #CBD5E1;
         }
 
-        /* How it Works Strip */
         .section-block {
             margin-bottom: 2.25rem;
         }
@@ -383,10 +384,10 @@
         }
 
         .section-header h2 {
-            font-size: 1.15rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
             color: var(--navy-deep);
         }
 
@@ -427,18 +428,18 @@
         }
 
         .step-card h3 {
-            font-size: 1rem;
-            font-weight: 800;
+            font-family: var(--font-display);
+            font-size: 1.18rem;
+            font-weight: 700;
             color: var(--navy-deep);
             margin-bottom: 0.35rem;
         }
 
         .step-card p {
-            font-size: 0.86rem;
+            font-size: 0.88rem;
             color: var(--text-muted);
         }
 
-        /* School Directory Grid */
         .schools-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -457,10 +458,11 @@
         }
 
         .school-card h3 {
-            font-size: 1.08rem;
-            font-weight: 800;
+            font-family: var(--font-display);
+            font-size: 1.22rem;
+            font-weight: 700;
             color: var(--navy-deep);
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.4rem;
         }
 
         .school-counts {
@@ -499,7 +501,6 @@
             background: var(--navy-hover);
         }
 
-        /* Portal View Styles */
         .info-banner {
             background: var(--card-white);
             border: 2px solid var(--navy-deep);
@@ -646,8 +647,9 @@
         }
 
         .card h3 {
-            font-size: 1.12rem;
-            font-weight: 800;
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
             margin-bottom: 0.35rem;
             color: var(--navy-deep);
         }
@@ -693,6 +695,7 @@
             font-weight: 800;
             text-transform: uppercase;
             white-space: nowrap;
+            text-decoration: none;
         }
 
         .btn-claim:hover {
@@ -750,9 +753,10 @@
         }
 
         .modal h2 {
+            font-family: var(--font-display);
             color: var(--navy-deep);
-            font-size: 1.35rem;
-            font-weight: 800;
+            font-size: 1.45rem;
+            font-weight: 700;
             margin-bottom: 0.25rem;
         }
 
@@ -856,7 +860,7 @@
                           stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
                     <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
                           stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <rect x="28.5" y="28.5" width="8" height="8" fill="#FDE047"/>
+                    <rect x="28.5" y="28.5" width="8" height="8" fill="#F5E8AA"/>
                 </svg>
                 <div class="logo-wordmark">
                     <span class="back">BACK</span><span class="track">TRACK</span>
@@ -879,7 +883,7 @@
         </div>
         {% else %}
         <div class="header-actions">
-            <a href="/student" class="btn-primary">Student Portal</a>
+            <a href="/student" class="btn-primary">Student Sign In</a>
         </div>
         {% endif %}
     </div>
@@ -890,21 +894,21 @@
     <section class="home-hero">
         <div class="hero-copy-box">
             <div>
-                <span class="hero-kicker">Campus Lost &amp; Found Registry</span>
-                <h1>Left something behind? Let&rsquo;s trace it back.</h1>
+                <span class="hero-kicker">School Lost &amp; Found</span>
+                <h1>Left something behind? Let&rsquo;s find it.</h1>
                 <p class="hero-subtext">
-                    BACKTRACK connects school front offices and students in one searchable board&mdash;log found items with photos, file missing reports with your Admission No., and verify returns fast.
+                    See what turned up at the school office, post a missing item with your admission number, and mark items returned when picked up.
                 </p>
             </div>
 
             <div class="stats-bar">
                 <div class="stat-cell">
                     <span class="stat-num">{{ stats.found }}</span>
-                    <span class="stat-label">Found on Campus</span>
+                    <span class="stat-label">Found</span>
                 </div>
                 <div class="stat-cell">
                     <span class="stat-num">{{ stats.lost }}</span>
-                    <span class="stat-label">Missing Reports</span>
+                    <span class="stat-label">Missing</span>
                 </div>
                 <div class="stat-cell">
                     <span class="stat-num">{{ stats.returned }}</span>
@@ -915,22 +919,22 @@
 
         <aside class="access-panel">
             <div>
-                <div class="access-panel-title">Portal Access</div>
-                <h2>Choose how you&rsquo;re logging in today</h2>
+                <div class="access-panel-title">Sign In</div>
+                <h2>Pick your account type</h2>
 
                 <div class="role-tiles">
                     <a href="/student" class="role-tile" id="studentRoleTile">
                         <div class="role-tile-left">
                             <div class="role-icon-box">
                                 <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                    <circle cx="40" cy="24" r="11" fill="#FDE047" stroke="#0F2547" stroke-width="4"/>
+                                    <circle cx="40" cy="24" r="11" fill="#F5E8AA" stroke="#0F2547" stroke-width="4"/>
                                     <path d="M22 50C22 41.5 30 37 40 37C50 37 58 41.5 58 50" fill="#93C5FD" stroke="#0F2547" stroke-width="4"/>
                                     <path d="M18 54L40 60L62 54V67L40 73L18 67V54Z" fill="#FFFFFF" stroke="#0F2547" stroke-width="4"/>
                                 </svg>
                             </div>
                             <div>
-                                <span class="role-tile-label">Student Sign In</span>
-                                <span class="role-tile-sub">School &amp; Admission No.</span>
+                                <span class="role-tile-label">Student</span>
+                                <span class="role-tile-sub">School, Admission No. and password</span>
                             </div>
                         </div>
                         <span class="role-arrow">&rarr;</span>
@@ -940,15 +944,15 @@
                         <div class="role-tile-left">
                             <div class="role-icon-box">
                                 <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                    <rect x="14" y="46" width="24" height="22" fill="#FDE047" stroke="#0F2547" stroke-width="4"/>
+                                    <rect x="14" y="46" width="24" height="22" fill="#F5E8AA" stroke="#0F2547" stroke-width="4"/>
                                     <circle cx="26" cy="33" r="8" fill="#93C5FD" stroke="#0F2547" stroke-width="4"/>
-                                    <circle cx="56" cy="23" r="8" fill="#FDE047" stroke="#0F2547" stroke-width="4"/>
+                                    <circle cx="56" cy="23" r="8" fill="#F5E8AA" stroke="#0F2547" stroke-width="4"/>
                                     <path d="M45 48C45 39.5 50 34 56 34C62 34 67 39.5 67 48V68H45V48Z" fill="#0F2547" stroke="#0F2547" stroke-width="4"/>
                                 </svg>
                             </div>
                             <div>
-                                <span class="role-tile-label">Staff Sign In</span>
-                                <span class="role-tile-sub">Staff ID &amp; Password</span>
+                                <span class="role-tile-label">Staff</span>
+                                <span class="role-tile-sub">Staff ID and password</span>
                             </div>
                         </div>
                         <span class="role-arrow">&rarr;</span>
@@ -957,31 +961,31 @@
             </div>
 
             <div class="access-note">
-                Staff account registration requires a verified School Staff Passcode.
+                New staff accounts need the school staff passcode before registering.
             </div>
         </aside>
     </section>
 
     <section class="section-block">
         <div class="section-header">
-            <h2>How BACKTRACK Works</h2>
-            <span>3-Step Campus Recovery</span>
+            <h2>How It Works</h2>
+            <span>Three quick steps</span>
         </div>
         <div class="steps-grid">
             <div class="step-card">
-                <span class="step-num">STEP 01</span>
-                <h3>Report or Log</h3>
-                <p>Students report missing items with their Admission No.; staff log found items with photos from the office desk.</p>
+                <span class="step-num">1</span>
+                <h3>Post or Log</h3>
+                <p>Report a lost bag, bottle, or ID with your admission number, or let staff log found items with a photo.</p>
             </div>
             <div class="step-card">
-                <span class="step-num">STEP 02</span>
-                <h3>Search by Room or Category</h3>
-                <p>Filter your school&rsquo;s board by lab, classroom, electronics, bottles, books, or ID cards in seconds.</p>
+                <span class="step-num">2</span>
+                <h3>Search the Board</h3>
+                <p>Look up items by classroom, lab, color, or category instead of checking every room by hand.</p>
             </div>
             <div class="step-card">
-                <span class="step-num">STEP 03</span>
-                <h3>Verify &amp; Return</h3>
-                <p>Visit the front office with your school ID to claim your item and have staff mark it as returned.</p>
+                <span class="step-num">3</span>
+                <h3>Pick It Up</h3>
+                <p>Go to the school office with your ID to claim your item and mark the post returned.</p>
             </div>
         </div>
     </section>
@@ -989,8 +993,8 @@
     {% if schools %}
     <section class="section-block">
         <div class="section-header">
-            <h2>Active School Portals</h2>
-            <span>{{ schools|length }} Campus{% if schools|length != 1 %}es{% endif %} Connected</span>
+            <h2>Schools on BACKTRACK</h2>
+            <span>{{ schools|length }} {% if schools|length == 1 %}school{% else %}schools{% endif %}</span>
         </div>
         <div class="schools-grid">
             {% for s in schools %}
@@ -1003,7 +1007,7 @@
                         <span class="mini-tag">{{ s.returned_count or 0 }} Returned</span>
                     </div>
                 </div>
-                <a href="/s/{{ s.slug }}" class="school-card-link">Open {{ s.name }} Board &rarr;</a>
+                <a href="/s/{{ s.slug }}" class="school-card-link">Open Board &rarr;</a>
             </div>
             {% endfor %}
         </div>
@@ -1013,8 +1017,8 @@
     {% if recent_found %}
     <section class="section-block">
         <div class="section-header">
-            <h2>Recently Logged Found Items</h2>
-            <span>Latest Office Entries</span>
+            <h2>Found Recently</h2>
+            <span>Latest office logs</span>
         </div>
         <div class="grid">
             {% for item in recent_found %}
@@ -1022,7 +1026,7 @@
                 {% if item.image_url %}
                 <div class="card-image-wrap" onclick="openLightbox('{{ item.image_url }}')">
                     <img src="{{ item.image_url }}" alt="{{ item.title }}">
-                    <span class="staff-photo-tag">Office Photo</span>
+                    <span class="staff-photo-tag">Photo</span>
                 </div>
                 {% endif %}
                 <div class="card-body">
@@ -1036,7 +1040,7 @@
                 </div>
                 <div class="card-footer">
                     <span class="pickup-note">{{ item.school_name }}</span>
-                    <a href="/s/{{ item.school_slug }}" class="btn-claim">View Board</a>
+                    <a href="/s/{{ item.school_slug }}" class="btn-claim">Open Board</a>
                 </div>
             </article>
             {% endfor %}
@@ -1049,7 +1053,7 @@
     <div class="not-found-card">
         <h2 style="margin-bottom: 0.5rem;">School Not Found</h2>
         <p style="color: var(--text-muted); margin-bottom: 1.25rem;">
-            Choose your school from the home page to continue.
+            Pick your school from the home page to view its board.
         </p>
         <a href="/" class="btn-primary">Back to Home</a>
     </div>
@@ -1057,7 +1061,7 @@
 {% else %}
 <main>
     <div class="info-banner" id="bannerNotice">
-        <span><strong>{{ school.name }}:</strong> Browse found items or report a missing item using your Admission No.</span>
+        <span><strong>{{ school.name }}:</strong> Browse found items or post a missing item using your Admission No.</span>
     </div>
 
     <div class="controls">
@@ -1072,9 +1076,9 @@
             <option value="all">All Categories</option>
             <option value="Electronics">Electronics</option>
             <option value="Clothing">Clothing</option>
-            <option value="Bottles & Lunchboxes">Bottles & Lunchboxes</option>
-            <option value="Books & Notes">Books & Notes</option>
-            <option value="Keys & IDs">Keys & IDs</option>
+            <option value="Bottles & Lunchboxes">Bottles &amp; Lunchboxes</option>
+            <option value="Books & Notes">Books &amp; Notes</option>
+            <option value="Keys & IDs">Keys &amp; IDs</option>
             <option value="Other">Other</option>
         </select>
     </div>
@@ -1087,7 +1091,7 @@
 <div class="modal-backdrop" id="reportModal">
     <div class="modal">
         <h2 id="modalTitle">Report a Lost Item</h2>
-        <p id="modalSubtitle">Enter your Admission No. and details so staff can match your item if found.</p>
+        <p id="modalSubtitle">Add your admission number and details so staff can reach you if it turns up.</p>
         <form id="reportForm">
             <div class="form-group" id="statusGroup" style="display: none;">
                 <label>Post Type (Staff)</label>
@@ -1109,7 +1113,7 @@
 
             <div class="form-group">
                 <label>What is the item?</label>
-                <input type="text" id="itemTitle" placeholder="e.g., Blue Wildcraft Backpack or Casio Calculator" required>
+                <input type="text" id="itemTitle" placeholder="e.g., Blue backpack or Casio calculator" required>
             </div>
 
             <div class="form-group">
@@ -1117,9 +1121,9 @@
                 <select id="itemCategory">
                     <option value="Electronics">Electronics</option>
                     <option value="Clothing">Clothing</option>
-                    <option value="Bottles & Lunchboxes">Bottles & Lunchboxes</option>
-                    <option value="Books & Notes">Books & Notes</option>
-                    <option value="Keys & IDs">Keys & IDs</option>
+                    <option value="Bottles & Lunchboxes">Bottles &amp; Lunchboxes</option>
+                    <option value="Books & Notes">Books &amp; Notes</option>
+                    <option value="Keys & IDs">Keys &amp; IDs</option>
                     <option value="Other">Other</option>
                 </select>
             </div>
@@ -1131,7 +1135,7 @@
 
             <div class="form-group">
                 <label>Helpful details</label>
-                <textarea id="itemDesc" rows="2" placeholder="Brand, stickers, scratches, or name label inside..." required></textarea>
+                <textarea id="itemDesc" rows="2" placeholder="Color, brand, stickers, scratches, or name on it..." required></textarea>
             </div>
 
             <div class="form-group">
@@ -1223,13 +1227,13 @@
             staffBtn.classList.add('logged-in');
             postBtn.textContent = '+ Log Found Item';
             const staffLabel = activeStaffId ? `ID: ${escapeHtml(activeStaffId)}` : 'Staff';
-            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)} Staff (${staffLabel}):</strong> Manage found photos, mark returned items, and delete posts for ${escapeHtml(SCHOOL_NAME)} only.</span>`;
+            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)} Staff (${staffLabel}):</strong> Upload found item photos, mark items returned, and remove posts for ${escapeHtml(SCHOOL_NAME)}.</span>`;
         } else {
             staffBtn.textContent = 'Staff Login';
             staffBtn.classList.remove('logged-in');
             postBtn.textContent = 'Report Lost Item';
             const stuLabel = activeStudentInfo ? `Signed in as <strong>${escapeHtml(activeStudentInfo)}</strong> &bull; ` : '';
-            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)}:</strong> ${stuLabel}Browse found items or report a missing item for this school.</span>`;
+            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)}:</strong> ${stuLabel}Browse found items or post a missing item for this school.</span>`;
         }
     }
 
@@ -1270,7 +1274,7 @@
             statusGroup.style.display = 'none';
             itemStatus.value = 'lost';
             document.getElementById('modalTitle').textContent = 'Report a Lost Item';
-            document.getElementById('modalSubtitle').textContent = `Submit your missing item details for ${SCHOOL_NAME}.`;
+            document.getElementById('modalSubtitle').textContent = `Add your missing item details for ${SCHOOL_NAME}.`;
             document.getElementById('locationLabel').textContent = 'Where did you last have it?';
             document.getElementById('contactLabel').textContent = 'Admission No., Name & Class/Section';
             document.getElementById('itemContact').value = activeStudentInfo;
@@ -1310,7 +1314,7 @@
             renderItems();
         } catch (err) {
             console.error('Error loading items:', err);
-            grid.innerHTML = `<p style="color: var(--text-muted);">Unable to load items right now.</p>`;
+            grid.innerHTML = `<p style="color: var(--text-muted);">Could not load items right now.</p>`;
         }
     }
 
@@ -1424,7 +1428,7 @@
             closeModal('reportModal');
             await loadItems();
         } else {
-            alert('Could not submit item. Please check your details and try again.');
+            alert('Could not submit item. Check your details and try again.');
         }
     }
 
