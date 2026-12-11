@@ -3,17 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ school.name }} Borrow &amp; Pass On - BACKTRACK</title>
+    <title>Borrow &amp; Pass On - {{ school.name }} - BACKTRACK</title>
     <link rel="manifest" href="/static/manifest.json">
     <meta name="theme-color" content="#0F2547">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="BACKTRACK">
-    <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-baby-blue: #E6F2FF;
@@ -26,14 +21,14 @@
             --butter-soft: #FAF3D2;
             --text-navy: #0F2547;
             --text-muted: #475569;
-            --giveaway-bg: #DCFCE7;
-            --giveaway-text: #166534;
-            --lend-bg: #DBEAFE;
-            --lend-text: #1E40AF;
-            --request-bg: #FAF3D2;
-            --request-text: #0F2547;
-            --closed-bg: #F1F5F9;
-            --closed-text: #475569;
+            --give-bg: #DCFCE7;
+            --give-text: #166534;
+            --lend-bg: #E0F2FE;
+            --lend-text: #075985;
+            --req-bg: #FEF3C7;
+            --req-text: #92400E;
+            --done-bg: #F1F5F9;
+            --done-text: #475569;
             --font-display: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
             --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
@@ -140,9 +135,9 @@
             color: var(--navy-deep);
             font-weight: 800;
             border: 2px solid var(--navy-deep);
-            padding: 0.62rem 1.25rem;
+            padding: 0.62rem 1.2rem;
             cursor: pointer;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             text-transform: uppercase;
             letter-spacing: 0.03em;
             transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
@@ -165,8 +160,8 @@
             cursor: pointer;
             font-size: 0.85rem;
             font-weight: 700;
-            letter-spacing: 0.02em;
             text-decoration: none;
+            display: inline-block;
         }
 
         .btn-staff:hover {
@@ -181,11 +176,12 @@
             padding: 2rem 1.5rem 3.5rem;
         }
 
-        .borrow-hero {
-            background: var(--card-white);
+        .top-hero {
+            background: var(--butter-soft);
             border: 2px solid var(--navy-deep);
+            border-top: 8px solid var(--navy-deep);
             box-shadow: 6px 6px 0 var(--navy-deep);
-            padding: 1.75rem;
+            padding: 1.6rem 1.75rem;
             margin-bottom: 1.5rem;
             display: flex;
             flex-wrap: wrap;
@@ -194,56 +190,18 @@
             gap: 1.25rem;
         }
 
-        .borrow-hero h1 {
+        .top-hero h1 {
             font-family: var(--font-display);
-            font-size: 2rem;
+            font-size: 1.9rem;
             font-weight: 700;
             color: var(--navy-deep);
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.3rem;
         }
 
-        .borrow-hero p {
+        .top-hero p {
             color: var(--text-muted);
             font-size: 0.94rem;
-            max-width: 58ch;
-        }
-
-        .type-legend {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        @media (max-width: 780px) {
-            .type-legend {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .legend-card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            padding: 1rem 1.15rem;
-            box-shadow: 4px 4px 0 var(--navy-deep);
-            cursor: pointer;
-            transition: background 0.12s ease;
-        }
-
-        .legend-card:hover {
-            background: var(--butter-soft);
-        }
-
-        .legend-card strong {
-            display: block;
-            font-size: 0.95rem;
-            color: var(--navy-deep);
-            margin-bottom: 0.2rem;
-        }
-
-        .legend-card span {
-            font-size: 0.82rem;
-            color: var(--text-muted);
+            max-width: 660px;
         }
 
         .info-banner {
@@ -285,19 +243,13 @@
             background: var(--bg-baby-light);
         }
 
-        .controls input:focus, .controls select:focus {
-            outline: 2px solid var(--butter-yellow);
-            outline-offset: -2px;
-            background: #FFFFFF;
-        }
-
         .controls input {
-            flex: 1 1 250px;
+            flex: 1 1 240px;
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
             gap: 1.35rem;
         }
 
@@ -309,6 +261,12 @@
             flex-direction: column;
             justify-content: space-between;
             box-shadow: 4px 4px 0 var(--navy-deep);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--navy-deep);
         }
 
         .card-image-wrap {
@@ -316,7 +274,6 @@
             height: 190px;
             background: var(--bg-baby-blue);
             border-bottom: 2px solid var(--navy-deep);
-            position: relative;
             overflow: hidden;
             cursor: zoom-in;
         }
@@ -340,7 +297,8 @@
             justify-content: space-between;
             align-items: center;
             gap: 0.5rem;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.7rem;
+            flex-wrap: wrap;
         }
 
         .badge {
@@ -353,8 +311,8 @@
         }
 
         .badge-giveaway {
-            background: var(--giveaway-bg);
-            color: var(--giveaway-text);
+            background: var(--give-bg);
+            color: var(--give-text);
         }
 
         .badge-lend {
@@ -363,34 +321,31 @@
         }
 
         .badge-request {
-            background: var(--request-bg);
-            color: var(--request-text);
+            background: var(--req-bg);
+            color: var(--req-text);
         }
 
-        .badge-closed {
-            background: var(--closed-bg);
-            color: var(--closed-text);
+        .badge-done {
+            background: var(--done-bg);
+            color: var(--done-text);
         }
 
-        .duration-pill {
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            background: var(--bg-baby-light);
-            border: 1px solid var(--navy-deep);
-            padding: 0.18rem 0.5rem;
+        .card-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
         }
 
         .card h3 {
             font-family: var(--font-display);
-            font-size: 1.28rem;
+            font-size: 1.25rem;
             font-weight: 700;
             margin-bottom: 0.35rem;
             color: var(--navy-deep);
         }
 
         .card-meta {
-            font-size: 0.84rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
             margin-bottom: 0.65rem;
             font-weight: 600;
@@ -399,27 +354,17 @@
         .card-desc {
             font-size: 0.92rem;
             color: var(--text-navy);
-            margin-bottom: 0.85rem;
+            margin-bottom: 1rem;
             flex: 1;
         }
 
-        .owner-line {
+        .card-owner {
             font-size: 0.82rem;
-            font-weight: 700;
-            color: var(--navy-deep);
+            color: var(--text-muted);
             background: var(--bg-baby-light);
             border: 1px solid var(--navy-deep);
             padding: 0.45rem 0.65rem;
-        }
-
-        .claimed-line {
-            margin-top: 0.5rem;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            background: var(--butter-soft);
-            border: 1px solid var(--navy-deep);
-            padding: 0.45rem 0.65rem;
+            margin-bottom: 0.5rem;
         }
 
         .card-footer {
@@ -429,14 +374,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.82rem;
             gap: 0.5rem;
-        }
-
-        .card-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
             flex-wrap: wrap;
         }
 
@@ -444,38 +382,23 @@
             background: var(--butter-yellow);
             color: var(--navy-deep);
             border: 1.5px solid var(--navy-deep);
-            padding: 0.4rem 0.78rem;
+            padding: 0.38rem 0.75rem;
             cursor: pointer;
             font-size: 0.78rem;
             font-weight: 800;
             text-transform: uppercase;
-            white-space: nowrap;
+            text-decoration: none;
         }
 
         .btn-claim:hover {
             background: var(--butter-yellow-hover);
         }
 
-        .btn-return {
-            background: #FFFFFF;
-            color: var(--navy-deep);
-            border: 1.5px solid var(--navy-deep);
-            padding: 0.4rem 0.72rem;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-        }
-
-        .btn-return:hover {
-            background: var(--butter-soft);
-        }
-
         .btn-delete {
             background: #FEE2E2;
             color: #991B1B;
             border: 1.5px solid #991B1B;
-            padding: 0.4rem 0.65rem;
+            padding: 0.38rem 0.65rem;
             cursor: pointer;
             font-size: 0.78rem;
             font-weight: 700;
@@ -519,7 +442,7 @@
         .modal p {
             color: var(--text-muted);
             font-size: 0.9rem;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1.2rem;
         }
 
         .form-group {
@@ -543,24 +466,11 @@
             color: var(--text-navy);
         }
 
-        .upload-box {
-            border: 2px dashed var(--navy-deep);
-            padding: 0.85rem;
-            background: var(--bg-baby-blue);
-        }
-
-        .upload-box input[type="file"] {
-            background: transparent;
-            border: none;
-            padding: 0;
-            font-size: 0.88rem;
-        }
-
         .modal-actions {
             display: flex;
             justify-content: flex-end;
             gap: 0.75rem;
-            margin-top: 1.35rem;
+            margin-top: 1.25rem;
         }
 
         .btn-cancel {
@@ -585,7 +495,7 @@
     <div class="nav-inner">
         <div class="brand-group">
             <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
-                <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)">
+                <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
                           stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
                     <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
@@ -610,280 +520,240 @@
                     <option value="{{ s.slug }}" {% if s.slug == school.slug %}selected{% endif %}>{{ s.name }}</option>
                 {% endfor %}
             </select>
-            <button type="button" class="btn-primary" id="newBorrowPostBtn">+ Post Item or Request</button>
+            <button type="button" class="btn-primary" id="newBorrowBtn">+ Post Book or Game</button>
         </div>
     </div>
 </header>
 
 <main>
-    <section class="borrow-hero">
+    <section class="top-hero">
         <div>
             <h1>Borrow &amp; Pass On</h1>
             <p>
-                Pass along last year&rsquo;s textbooks or one-time games so they do not go to waste, lend a book for 1 to 2 weeks, or ask if someone at {{ school.name }} has a book you need.
+                Pass on finished textbooks or one-time DVD games for juniors to keep, lend books for 1 to 2 weeks, or request what you need for {{ school.name }}.
             </p>
         </div>
-        <button type="button" class="btn-primary" id="heroPostBtn">+ Add a Listing</button>
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <button type="button" class="btn-primary" id="heroPostBtn">+ Share or Request</button>
+            <a href="/student?school={{ school.slug }}&next=borrow" class="btn-cancel" style="text-decoration:none;">Student Sign In</a>
+        </div>
     </section>
 
-    <div class="type-legend">
-        <div class="legend-card" onclick="openCreateModal('giveaway')">
-            <strong>1. Pass On / Keep</strong>
-            <span>Give away previous-year textbooks, guides, or one-time DVD games for juniors to keep.</span>
-        </div>
-        <div class="legend-card" onclick="openCreateModal('lend')">
-            <strong>2. Lend (1 to 2 Weeks)</strong>
-            <span>Lend out a novel, reference book, or game to a classmate and get it back in 1 or 2 weeks.</span>
-        </div>
-        <div class="legend-card" onclick="openCreateModal('request')">
-            <strong>3. Borrow Request</strong>
-            <span>Ask if another student at school has a book you want to read for a week or two.</span>
-        </div>
-    </div>
-
-    <div class="info-banner" id="authBanner">
-        <span>Checking sign-in status for <strong>{{ school.name }}</strong>...</span>
+    <div class="info-banner" id="borrowBanner">
+        <span><strong>{{ school.name }} Share Board:</strong> Sign in as a student or staff member to post a book/game or claim an item.</span>
     </div>
 
     <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search by book title, grade, subject, or game...">
+        <input type="text" id="searchInput" placeholder="Search books, guides, DVD games, or class...">
         <select id="typeFilter">
-            <option value="all">All Listings</option>
-            <option value="giveaway">Pass On / Keep</option>
-            <option value="lend">Lend (1 to 2 Weeks)</option>
-            <option value="request">Borrow Requests</option>
+            <option value="all">All Types</option>
+            <option value="giveaway">Pass On (Keep)</option>
+            <option value="lend">Borrow (1-2 Weeks)</option>
+            <option value="request">Looking For</option>
         </select>
         <select id="statusFilter">
-            <option value="available">Open Only</option>
-            <option value="all">Open &amp; Claimed</option>
-            <option value="borrowed">Currently Borrowed</option>
-            <option value="claimed">Passed On</option>
-        </select>
-        <select id="categoryFilter">
-            <option value="all">All Categories</option>
-            <option value="Textbooks & Guides">Textbooks &amp; Guides</option>
-            <option value="Novels & Reading">Novels &amp; Reading</option>
-            <option value="Games & DVDs">Games &amp; DVDs</option>
-            <option value="Study & Lab Gear">Study &amp; Lab Gear</option>
-            <option value="Other">Other</option>
+            <option value="all">All Statuses</option>
+            <option value="available">Available / Open</option>
+            <option value="borrowed">Borrowed</option>
+            <option value="claimed">Passed On / Claimed</option>
         </select>
     </div>
 
     <div class="grid" id="borrowGrid"></div>
 </main>
 
-<div class="modal-backdrop" id="createBorrowModal">
+<div class="modal-backdrop" id="borrowModal">
     <div class="modal">
-        <h2>Post on Borrow &amp; Pass On</h2>
-        <p>Share an item with students at {{ school.name }} or ask to borrow one.</p>
+        <h2>Post to Borrow &amp; Pass On</h2>
+        <p>Share a book or game or post a request for {{ school.name }}.</p>
         <form id="borrowForm">
             <div class="form-group">
-                <label>Listing Type</label>
+                <label>Post Type</label>
                 <select id="postType">
-                    <option value="giveaway">Pass On / Keep (Junior or classmate keeps it)</option>
-                    <option value="lend">Lend (Return after 1 to 2 weeks)</option>
-                    <option value="request">Borrow Request (Looking for a book/item)</option>
+                    <option value="giveaway">Pass On to Keep (Free)</option>
+                    <option value="lend">Lend for 1-2 Weeks</option>
+                    <option value="request">Request a Book or Game</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Title (Book, Subject &amp; Class, or Game)</label>
-                <input type="text" id="itemTitle" placeholder="e.g., Class 10 Science NCERT Set or Percy Jackson Book 1" required>
+                <label>Title</label>
+                <input type="text" id="borrowTitle" placeholder="e.g., Class 10 Science Guide or Chess Set" required>
             </div>
 
             <div class="form-group">
                 <label>Category</label>
-                <select id="itemCategory">
+                <select id="borrowCategory">
                     <option value="Textbooks & Guides">Textbooks &amp; Guides</option>
                     <option value="Novels & Reading">Novels &amp; Reading</option>
-                    <option value="Games & DVDs">Games &amp; DVDs</option>
-                    <option value="Study & Lab Gear">Study &amp; Lab Gear</option>
+                    <option value="Board & DVD Games">Board &amp; DVD Games</option>
+                    <option value="Lab & Study Gear">Lab &amp; Study Gear</option>
                     <option value="Other">Other</option>
                 </select>
             </div>
 
-            <div class="form-group" id="durationGroup">
-                <label>Borrow Period</label>
-                <select id="itemDuration">
-                    <option value="Keep Forever">Keep Forever (Pass On)</option>
+            <div class="form-group">
+                <label>Duration / Terms</label>
+                <select id="borrowDuration">
+                    <option value="Keep Forever">Keep Forever</option>
                     <option value="1 Week">1 Week</option>
                     <option value="2 Weeks">2 Weeks</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="conditionGroup">
-                <label>Condition</label>
-                <select id="itemCondition">
-                    <option value="Like New">Like New</option>
-                    <option value="Good">Good</option>
-                    <option value="Used / Readable">Used / Readable</option>
+                    <option value="Until Exam">Until Exam</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Details (Edition, notes, or where to meet at school)</label>
-                <textarea id="itemDesc" rows="2" placeholder="e.g., Complete set with sample papers, meet near library during break..." required></textarea>
+                <label>Condition</label>
+                <select id="borrowCondition">
+                    <option value="Like New">Like New</option>
+                    <option value="Good">Good</option>
+                    <option value="Fair (Marked/Used)">Fair (Marked/Used)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Details &amp; Handover Note</label>
+                <textarea id="borrowDesc" rows="2" placeholder="Edition, chapters, disc condition, or lunch break handover spot..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Your Admission No. / Name &amp; Class</label>
+                <input type="text" id="borrowOwner" placeholder="e.g., ADM-1042 | Aarav Sharma, Class 10-B">
             </div>
 
             <div class="form-group">
                 <label>Photo (Optional)</label>
-                <div class="upload-box">
-                    <input type="file" id="itemPhoto" accept="image/png, image/jpeg, image/webp, image/gif">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Your Admission No., Name &amp; Class/Section</label>
-                <input type="text" id="ownerInfo" placeholder="e.g., ADM-1042 | Aarav Sharma, Class 11-A" required>
+                <input type="file" id="borrowPhoto" accept="image/png, image/jpeg, image/webp, image/gif">
             </div>
 
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" id="cancelBorrowBtn">Cancel</button>
-                <button type="submit" class="btn-primary">Publish Listing</button>
+                <button type="submit" class="btn-primary">Publish Post</button>
             </div>
         </form>
     </div>
 </div>
 
 <div class="modal-backdrop" id="lightboxModal">
-    <img id="lightboxImg" class="lightbox-img" src="" alt="Full item view">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Item preview">
 </div>
 
 <script>
     const SCHOOL_SLUG = document.body.dataset.schoolSlug || '';
     const SCHOOL_NAME = document.body.dataset.schoolName || '';
-    let borrowItems = [];
-    let isSignedIn = false;
+    let borrowList = [];
     let isAdmin = false;
-    let currentAdm = '';
-    let currentStudentInfo = '';
+    let activeStudentInfo = '';
+    let activeStudentAdm = '';
 
     async function init() {
         document.getElementById('headerSchoolSelect').addEventListener('change', (e) => {
-            window.location.href = `/s/${encodeURIComponent(e.target.value)}/borrow`;
+            if (e.target.value && e.target.value !== SCHOOL_SLUG) {
+                window.location.href = `/s/${encodeURIComponent(e.target.value)}/borrow`;
+            }
         });
-        document.getElementById('newBorrowPostBtn').addEventListener('click', () => openCreateModal('giveaway'));
-        document.getElementById('heroPostBtn').addEventListener('click', () => openCreateModal('giveaway'));
-        document.getElementById('cancelBorrowBtn').addEventListener('click', () => closeModal('createBorrowModal'));
+
+        document.getElementById('newBorrowBtn').addEventListener('click', openBorrowModal);
+        document.getElementById('heroPostBtn').addEventListener('click', openBorrowModal);
+        document.getElementById('cancelBorrowBtn').addEventListener('click', () => closeModal('borrowModal'));
+        document.getElementById('borrowForm').addEventListener('submit', submitBorrow);
+        document.getElementById('searchInput').addEventListener('input', renderBorrow);
+        document.getElementById('typeFilter').addEventListener('change', renderBorrow);
+        document.getElementById('statusFilter').addEventListener('change', renderBorrow);
         document.getElementById('lightboxModal').addEventListener('click', () => closeModal('lightboxModal'));
-        document.getElementById('borrowForm').addEventListener('submit', submitBorrowPost);
-        document.getElementById('postType').addEventListener('change', syncFormFields);
-        document.getElementById('searchInput').addEventListener('input', renderItems);
-        document.getElementById('typeFilter').addEventListener('change', renderItems);
-        document.getElementById('statusFilter').addEventListener('change', renderItems);
-        document.getElementById('categoryFilter').addEventListener('change', renderItems);
 
         try {
             const res = await fetch(`/api/auth/status?school=${encodeURIComponent(SCHOOL_SLUG)}`);
             if (res.ok) {
                 const auth = await res.json();
                 isAdmin = Boolean(auth.is_admin);
-                currentAdm = auth.student_admission_no || '';
+                activeStudentAdm = auth.student_admission_no || '';
                 const nameClass = auth.student_name_class || '';
-                currentStudentInfo = [currentAdm, nameClass].filter(Boolean).join(' | ');
-                isSignedIn = Boolean(currentAdm) || isAdmin;
+                activeStudentInfo = [activeStudentAdm, nameClass].filter(Boolean).join(' | ');
             }
         } catch (err) {
-            console.error(err);
+            console.error('Auth check failed:', err);
         }
 
-        updateBanner();
-        await loadBorrowItems();
+        const banner = document.getElementById('borrowBanner');
+        if (isAdmin) {
+            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)} Staff Mode:</strong> You can post, claim, mark returned, or remove any listing.</span>`;
+        } else if (activeStudentInfo) {
+            banner.innerHTML = `<span>Signed in as <strong>${escapeHtml(activeStudentInfo)}</strong> &bull; Post books/games or claim open items for ${escapeHtml(SCHOOL_NAME)}.</span>`;
+        }
+
+        await loadBorrow();
     }
 
-    function updateBanner() {
-        const banner = document.getElementById('authBanner');
-        if (currentStudentInfo) {
-            banner.innerHTML = `<span>Signed in as <strong>${escapeHtml(currentStudentInfo)}</strong>. Post an item or click Claim / Borrow on any open listing.</span>`;
-        } else if (isAdmin) {
-            banner.innerHTML = `<span>Signed in as <strong>${escapeHtml(SCHOOL_NAME)} Staff</strong>. You can manage and moderate campus listings.</span>`;
-        } else {
-            banner.innerHTML = `<span>You are browsing as a guest. <a href="/student?school=${encodeURIComponent(SCHOOL_SLUG)}&next=borrow" style="color: var(--navy-deep); font-weight: 800;">Sign in with your Admission No.</a> to post, claim, or borrow items.</span>`;
-        }
-    }
-
-    function openCreateModal(defaultType) {
-        if (!isSignedIn) {
-            window.location.href = `/student?school=${encodeURIComponent(SCHOOL_SLUG)}&next=borrow`;
-            return;
-        }
+    function openBorrowModal() {
         document.getElementById('borrowForm').reset();
-        document.getElementById('postType').value = defaultType || 'giveaway';
-        document.getElementById('ownerInfo').value = currentStudentInfo;
-        syncFormFields();
-        openModal('createBorrowModal');
+        if (activeStudentInfo) {
+            document.getElementById('borrowOwner').value = activeStudentInfo;
+        }
+        openModal('borrowModal');
     }
 
-    function syncFormFields() {
-        const type = document.getElementById('postType').value;
-        const duration = document.getElementById('itemDuration');
-        const condGroup = document.getElementById('conditionGroup');
-
-        if (type === 'giveaway') {
-            duration.value = 'Keep Forever';
-            condGroup.style.display = 'block';
-        } else if (type === 'lend') {
-            if (duration.value === 'Keep Forever') duration.value = '2 Weeks';
-            condGroup.style.display = 'block';
-        } else {
-            if (duration.value === 'Keep Forever') duration.value = '1 Week';
-            condGroup.style.display = 'none';
+    async function loadBorrow() {
+        const res = await fetch(`/api/borrow?school=${encodeURIComponent(SCHOOL_SLUG)}`);
+        if (res.ok) {
+            borrowList = await res.json();
+            renderBorrow();
         }
     }
 
-    async function loadBorrowItems() {
-        const grid = document.getElementById('borrowGrid');
-        try {
-            const res = await fetch(`/api/borrow?school=${encodeURIComponent(SCHOOL_SLUG)}`);
-            if (!res.ok) throw new Error('Failed');
-            borrowItems = await res.json();
-            renderItems();
-        } catch (err) {
-            grid.innerHTML = `<p style="color: var(--text-muted);">Could not load listings right now.</p>`;
-        }
-    }
-
-    function renderItems() {
-        const grid = document.getElementById('borrowGrid');
+    function renderBorrow() {
         const q = document.getElementById('searchInput').value.trim().toLowerCase();
         const typeVal = document.getElementById('typeFilter').value;
         const statusVal = document.getElementById('statusFilter').value;
-        const catVal = document.getElementById('categoryFilter').value;
+        const grid = document.getElementById('borrowGrid');
 
-        const filtered = borrowItems.filter((item) => {
-            const matchType = typeVal === 'all' || item.post_type === typeVal;
-            const matchStatus = statusVal === 'all' || item.status === statusVal;
-            const matchCat = catVal === 'all' || item.category === catVal;
-            const hay = [item.title, item.category, item.description, item.owner_info, item.duration].join(' ').toLowerCase();
-            const matchQ = !q || hay.includes(q);
-            return matchType && matchStatus && matchCat && matchQ;
+        const filtered = borrowList.filter((item) => {
+            const matchesType = typeVal === 'all' || item.post_type === typeVal;
+            const matchesStatus = statusVal === 'all' || item.status === statusVal;
+            const hay = [item.title, item.category, item.duration, item.condition, item.description, item.owner_info]
+                .filter(Boolean).join(' ').toLowerCase();
+            return matchesType && matchesStatus && (!q || hay.includes(q));
         });
 
         if (!filtered.length) {
-            grid.innerHTML = `<p style="color: var(--text-muted);">No matching listings yet. Be the first to post a book or game.</p>`;
+            grid.innerHTML = `<p style="color: var(--text-muted);">No items match your filters yet.</p>`;
             return;
         }
 
         grid.innerHTML = filtered.map((item) => {
-            const badgeClass = item.post_type === 'giveaway'
+            const typeBadgeClass = item.post_type === 'giveaway'
                 ? 'badge-giveaway'
                 : item.post_type === 'lend'
                     ? 'badge-lend'
                     : 'badge-request';
-            const badgeText = item.post_type === 'giveaway'
-                ? 'Pass On / Keep'
+            const typeLabel = item.post_type === 'giveaway'
+                ? 'Pass On (Keep)'
                 : item.post_type === 'lend'
-                    ? 'Lend'
-                    : 'Borrow Request';
+                    ? 'Borrow (1-2 Wks)'
+                    : 'Request';
 
-            const actionLabel = item.post_type === 'giveaway'
-                ? 'Claim to Keep'
-                : item.post_type === 'lend'
-                    ? 'Borrow'
-                    : 'Offer to Lend';
+            const statusBadge = item.status === 'available'
+                ? `<span class="badge ${typeBadgeClass}">${typeLabel}</span>`
+                : `<span class="badge badge-done">${item.status === 'borrowed' ? 'Borrowed' : 'Claimed'}</span>`;
 
-            const isOwner = Boolean(currentAdm) && currentAdm.toLowerCase() === (item.owner_admission_no || '').toLowerCase();
-            const canManage = isOwner || isAdmin;
+            const isOwner = Boolean(activeStudentAdm) &&
+                (item.owner_admission_no || '').toLowerCase() === activeStudentAdm.toLowerCase();
+            const canManage = isAdmin || isOwner;
+
+            let actionHtml = '';
+            if (item.status === 'available') {
+                const actionLabel = item.post_type === 'lend'
+                    ? 'Borrow Item'
+                    : item.post_type === 'request'
+                        ? 'Offer Item'
+                        : 'Claim Item';
+                actionHtml += `<button type="button" class="btn-claim" onclick="doBorrowAction(${item.id}, 'claim')">${actionLabel}</button>`;
+            } else if (canManage) {
+                actionHtml += `<button type="button" class="btn-claim" onclick="doBorrowAction(${item.id}, 'return')">Mark Open</button>`;
+            }
+            if (canManage) {
+                actionHtml += `<button type="button" class="btn-delete" onclick="deleteBorrow(${item.id})">Delete</button>`;
+            }
 
             const photoHtml = item.image_url
                 ? `<div class="card-image-wrap" onclick="openLightbox('${escapeAttr(item.image_url)}')">
@@ -891,19 +761,8 @@
                    </div>`
                 : '';
 
-            let buttons = '';
-            if (item.status === 'available' && !isOwner) {
-                buttons += `<button type="button" class="btn-claim" onclick="takeItem(${item.id})">${actionLabel}</button>`;
-            }
-            if (item.status === 'borrowed' && canManage) {
-                buttons += `<button type="button" class="btn-return" onclick="returnItem(${item.id})">Mark Returned</button>`;
-            }
-            if (canManage) {
-                buttons += `<button type="button" class="btn-delete" onclick="deleteBorrowItem(${item.id})">Delete</button>`;
-            }
-
-            const statusBadge = item.status !== 'available'
-                ? `<span class="badge badge-closed">${item.status === 'borrowed' ? 'Borrowed' : 'Passed On'}</span>`
+            const claimedNote = item.claimed_by
+                ? `<div class="card-owner"><strong>Taken by:</strong> ${escapeHtml(item.claimed_by)}</div>`
                 : '';
 
             return `
@@ -911,87 +770,69 @@
                     ${photoHtml}
                     <div class="card-body">
                         <div class="card-top">
-                            <div>
-                                <span class="badge ${badgeClass}">${badgeText}</span>
-                                ${statusBadge}
-                            </div>
-                            <span class="duration-pill">${escapeHtml(item.duration)}</span>
+                            ${statusBadge}
+                            <span class="card-date">${escapeHtml(item.date || '')}</span>
                         </div>
                         <h3>${escapeHtml(item.title)}</h3>
-                        <div class="card-meta">${escapeHtml(item.category)}${item.post_type !== 'request' ? ' &bull; Condition: ' + escapeHtml(item.condition) : ''}</div>
+                        <div class="card-meta">${escapeHtml(item.category)} &bull; ${escapeHtml(item.duration)} &bull; ${escapeHtml(item.condition)}</div>
                         <p class="card-desc">${escapeHtml(item.description)}</p>
-                        <div class="owner-line">Posted by: ${escapeHtml(item.owner_info)}</div>
-                        ${item.claimed_by ? `<div class="claimed-line">${item.post_type === 'request' ? 'Offered by' : 'Claimed by'}: ${escapeHtml(item.claimed_by)}</div>` : ''}
+                        <div class="card-owner"><strong>Posted by:</strong> ${escapeHtml(item.owner_info)}</div>
+                        ${claimedNote}
                     </div>
                     <div class="card-footer">
-                        <span>${escapeHtml(item.date)}</span>
-                        <div class="card-actions">${buttons}</div>
+                        <span>${item.status === 'available' ? 'Open' : 'Closed'}</span>
+                        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">${actionHtml}</div>
                     </div>
                 </article>
             `;
         }).join('');
     }
 
-    async function submitBorrowPost(e) {
+    async function submitBorrow(e) {
         e.preventDefault();
-        const formData = new FormData();
-        formData.append('school', SCHOOL_SLUG);
-        formData.append('post_type', document.getElementById('postType').value);
-        formData.append('title', document.getElementById('itemTitle').value.trim());
-        formData.append('category', document.getElementById('itemCategory').value);
-        formData.append('duration', document.getElementById('itemDuration').value);
-        formData.append('condition', document.getElementById('itemCondition').value);
-        formData.append('description', document.getElementById('itemDesc').value.trim());
-        formData.append('owner_info', document.getElementById('ownerInfo').value.trim());
+        const fd = new FormData();
+        fd.append('school', SCHOOL_SLUG);
+        fd.append('post_type', document.getElementById('postType').value);
+        fd.append('title', document.getElementById('borrowTitle').value.trim());
+        fd.append('category', document.getElementById('borrowCategory').value);
+        fd.append('duration', document.getElementById('borrowDuration').value);
+        fd.append('condition', document.getElementById('borrowCondition').value);
+        fd.append('description', document.getElementById('borrowDesc').value.trim());
+        fd.append('owner_info', document.getElementById('borrowOwner').value.trim());
 
-        const photo = document.getElementById('itemPhoto').files[0];
-        if (photo) formData.append('photo', photo);
+        const photo = document.getElementById('borrowPhoto').files[0];
+        if (photo) fd.append('photo', photo);
 
-        const res = await fetch('/api/borrow', { method: 'POST', body: formData });
+        const res = await fetch('/api/borrow', { method: 'POST', body: fd });
+        const data = await res.json().catch(() => ({}));
         if (res.ok) {
-            closeModal('createBorrowModal');
-            await loadBorrowItems();
+            closeModal('borrowModal');
+            await loadBorrow();
         } else {
-            const err = await res.json().catch(() => ({}));
-            alert(err.error || 'Could not publish listing.');
+            alert(data.error || 'Please sign in as a student or staff member first.');
         }
     }
 
-    async function takeItem(id) {
-        if (!isSignedIn) {
-            window.location.href = `/student?school=${encodeURIComponent(SCHOOL_SLUG)}&next=borrow`;
-            return;
-        }
+    async function doBorrowAction(id, action) {
         const res = await fetch(`/api/borrow/${id}/action`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ school: SCHOOL_SLUG, action: 'claim' })
+            body: JSON.stringify({ school: SCHOOL_SLUG, action })
         });
+        const data = await res.json().catch(() => ({}));
         if (res.ok) {
-            await loadBorrowItems();
+            await loadBorrow();
         } else {
-            const err = await res.json().catch(() => ({}));
-            alert(err.error || 'Could not update listing.');
+            alert(data.error || 'Could not update item.');
         }
     }
 
-    async function returnItem(id) {
-        const res = await fetch(`/api/borrow/${id}/action`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ school: SCHOOL_SLUG, action: 'return' })
-        });
-        if (res.ok) {
-            await loadBorrowItems();
-        }
-    }
-
-    async function deleteBorrowItem(id) {
+    async function deleteBorrow(id) {
         const res = await fetch(`/api/borrow/${id}?school=${encodeURIComponent(SCHOOL_SLUG)}`, {
             method: 'DELETE'
         });
         if (res.ok) {
-            await loadBorrowItems();
+            await loadBorrow();
         }
     }
 

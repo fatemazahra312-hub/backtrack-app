@@ -26,6 +26,8 @@
             --butter-soft: #FAF3D2;
             --text-navy: #0F2547;
             --text-muted: #475569;
+            --border-navy: #0F2547;
+            --border-blue: #93C5FD;
             --found-bg: #DCFCE7;
             --found-text: #166534;
             --lost-bg: #FEE2E2;
@@ -164,14 +166,21 @@
             font-size: 0.85rem;
             font-weight: 700;
             letter-spacing: 0.02em;
+            transition: all 0.12s ease;
             text-decoration: none;
             display: inline-block;
         }
 
-        .btn-staff:hover, .btn-staff.logged-in {
-            background-color: var(--butter-yellow);
-            color: var(--navy-deep);
+        .btn-staff:hover {
+            background-color: rgba(255, 255, 255, 0.12);
             border-color: var(--butter-yellow);
+            color: var(--butter-yellow);
+        }
+
+        .btn-staff.logged-in {
+            background-color: var(--butter-soft);
+            border-color: var(--butter-yellow);
+            color: var(--navy-deep);
         }
 
         .btn-navy-outline {
@@ -282,8 +291,9 @@
         }
 
         .window-bullets li::before {
-            content: "▪ ";
+            content: "+ ";
             color: var(--navy-deep);
+            font-weight: 800;
         }
 
         .window-card-actions {
@@ -957,7 +967,7 @@
             </div>
             <div class="window-card-actions">
                 <a href="/s/{{ active_slug }}/borrow" class="btn-yellow-solid">Open Borrow &amp; Pass On &rarr;</a>
-                <a href="/student?next=borrow" class="btn-staff">Sign In to Post</a>
+                <a href="/student?next=borrow" class="btn-navy-outline">Sign In to Post</a>
             </div>
         </div>
     </section>
