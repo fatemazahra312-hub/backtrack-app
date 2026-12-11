@@ -25,14 +25,17 @@ STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 # Support persistent disk mount on Render if configured, else local DB
 DEFAULT_DB_PATH = os.path.join(BASE_DIR, "backtrack.db")
-if os.path.isdir("/var/data"):
+if os.path.isdir("/var/data") and os.access("/var/data", os.W_OK):
     DEFAULT_DB_PATH = "/var/data/backtrack.db"
 
-DB_PATH = os.environ.get("DATABASE_PATH", DEFAULT_DB_PATH)
-UPLOAD_FOLDER = os.environ.get(
-    "UPLOAD_FOLDER",
-    "/var/data/uploads" if os.path.isdir("/var/data") else os.path.join(STATIC_DIR, "uploads"),
+DEFAULT_UPLOAD_FOLDER = (
+    "/var/data/uploads"
+    if (os.path.isdir("/var/data") and os.access("/var/data", os.W_OK))
+    else os.path.join(STATIC_DIR, "uploads")
 )
+
+DB_PATH = os.environ.get("DATABASE_PATH", DEFAULT_DB_PATH)
+UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", DEFAULT_UPLOAD_FOLDER)
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
@@ -48,7 +51,7 @@ app = Flask(
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key-in-production")
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
 
-os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
@@ -430,20 +433,6 @@ def clear_student_session(school_slug: str):
         session["students"] = students_map
 
 
-def require_staff_login(school_slug_getter):
-    def decorator(fn):
-        @wraps(fn)
-        def wrapper(*args, **kwargs):
-            slug = school_slug_getter(*args, **kwargs)
-            if not slug or not is_school_admin(slug):
-                return jsonify({"error": "Staff authentication required for this school."}), 403
-            return fn(*args, **kwargs)
-
-        return wrapper
-
-    return decorator
-
-
 def save_uploaded_photo(file_storage) -> str | None:
     if not file_storage or not file_storage.filename:
         return None
@@ -670,9 +659,13 @@ def student_portal():
                         )
                         return redirect(target_url)
 
+    template_name = "student.html" if os.path.isfile(os.path.join(TEMPLATES_DIR, "student.html")) else "index.html"
     return render_template(
-        "student.html",
+        template_name,
+        selector_mode=template_name == "index.html",
         schools=schools,
+        school=school,
+        school_not_found=False,
         selected_slug=selected_slug,
         mode=mode,
         next_view=next_view,
@@ -769,9 +762,13 @@ def staff_portal():
             else:
                 error_msg = "Invalid staff ID or password for this school."
 
+    template_name = "staff.html" if os.path.isfile(os.path.join(TEMPLATES_DIR, "staff.html")) else "index.html"
     return render_template(
-        "staff.html",
+        template_name,
+        selector_mode=template_name == "index.html",
         schools=schools,
+        school=school,
+        school_not_found=False,
         selected_slug=selected_slug,
         mode=mode,
         error_msg=error_msg,
@@ -798,10 +795,17 @@ def school_admin():
         ).fetchall()
         students = [dict(r) for r in rows]
 
+    template_name = (
+        "school_admin.html"
+        if os.path.isfile(os.path.join(TEMPLATES_DIR, "school_admin.html"))
+        else "index.html"
+    )
     return render_template(
-        "school_admin.html",
+        template_name,
+        selector_mode=template_name == "index.html",
         schools=schools,
         school=school,
+        school_not_found=False,
         is_admin=bool(school and is_school_admin(school["slug"])),
         students=students,
     )
@@ -869,7 +873,6 @@ def api_items():
         ).fetchall()
         return jsonify([dict(r) for r in rows])
 
-    # POST
     slug = (request.form.get("school") or request.args.get("school") or "").strip().lower()
     school = get_school_by_slug(slug, db)
     if not school:
@@ -1027,7 +1030,6 @@ def api_borrow():
         ).fetchall()
         return jsonify([dict(r) for r in rows])
 
-    # POST
     slug = (request.form.get("school") or request.args.get("school") or "").strip().lower()
     school = get_school_by_slug(slug, db)
     if not school:
@@ -1149,7 +1151,6 @@ def api_borrow_action(item_id):
         db.commit()
         return jsonify({"ok": True, "status": "available"})
 
-    # claim / borrow / offer
     if row["status"] != "available":
         return jsonify({"error": "This item is no longer open."}), 400
 
