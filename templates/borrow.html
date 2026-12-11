@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ school.name }} Borrow &amp; Pass On - BACKTRACK</title>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#0F2547">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BACKTRACK">
+    <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
+    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+    <style>
+        :root {
+            --bg-baby-blue: #E6F2FF;
+            --bg-baby-light: #F2F8FF;
+            --card-white: #FFFFFF;
+            --navy-deep: #0F2547;
+            --navy-hover: #1A365D;
+            --butter-yellow: #F5E8AA;
+            --butter-yellow-hover: #EAD784;
+            --butter-soft: #FAF3D2;
+            --text-navy: #0F2547;
+            --text-muted: #475569;
+            --giveaway-bg: #DCFCE7;
+            --giveaway-text: #166534;
+            --lend-bg: #DBEAFE;
+            --lend-text: #1E40AF;
+            --request-bg: #FAF3D2;
+            --request-text: #0F2547;
+            --closed-bg: #F1F5F9;
+            --closed-text: #475569;
+            --font-display: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            border-radius: 0 !important;
+            font-family: var(--font-body);
+        }
+
+        body {
+            background-color: var(--bg-baby-blue);
+            background-image:
+                linear-gradient(to right, rgba(15, 37, 71, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 37, 71, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: var(--text-navy);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--navy-deep);
+            color: #FFFFFF;
+            padding: 1.05rem 2rem;
+            border-bottom: 4px solid var(--butter-yellow);
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .logo-lockup {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+        }
+
+        .logo-wordmark {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-wordmark .back {
+            color: #FFFFFF;
+        }
+
+        .logo-wordmark .track {
+            color: var(--butter-yellow);
+        }
+
+        .school-pill {
+            background: var(--butter-yellow);
+            color: var(--navy-deep);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.28rem 0.7rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .header-select {
+            background-color: var(--navy-hover);
+            color: #FFFFFF;
+            border: 1.5px solid var(--butter-yellow);
+            padding: 0.54rem 0.85rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: var(--butter-yellow);
+            color: var(--navy-deep);
+            font-weight: 800;
+            border: 2px solid var(--navy-deep);
+            padding: 0.62rem 1.25rem;
+            cursor: pointer;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 3px 3px 0 var(--navy-deep);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--butter-yellow-hover);
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--navy-deep);
+        }
+
+        .btn-staff {
+            background-color: transparent;
+            color: #FFFFFF;
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            padding: 0.56rem 0.95rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+        }
+
+        .btn-staff:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            border-color: var(--butter-yellow);
+            color: var(--butter-yellow);
+        }
+
+        main {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3.5rem;
+        }
+
+        .borrow-hero {
+            background: var(--card-white);
+            border: 2px solid var(--navy-deep);
+            box-shadow: 6px 6px 0 var(--navy-deep);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .borrow-hero h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--navy-deep);
+            margin-bottom: 0.35rem;
+        }
+
+        .borrow-hero p {
+            color: var(--text-muted);
+            font-size: 0.94rem;
+            max-width: 58ch;
+        }
+
+        .type-legend {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 780px) {
+            .type-legend {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .legend-card {
+            background: var(--card-white);
+            border: 2px solid var(--navy-deep);
+            padding: 1rem 1.15rem;
+            box-shadow: 4px 4px 0 var(--navy-deep);
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+
+        .legend-card:hover {
+            background: var(--butter-soft);
+        }
+
+        .legend-card strong {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--navy-deep);
+            margin-bottom: 0.2rem;
+        }
+
+        .legend-card span {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .info-banner {
+            background: var(--card-white);
+            border: 2px solid var(--navy-deep);
+            border-left: 8px solid var(--butter-yellow);
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            box-shadow: 4px 4px 0 var(--navy-deep);
+        }
+
+        .info-banner strong {
+            color: var(--navy-deep);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.75rem;
+            background: var(--card-white);
+            padding: 1rem;
+            border: 2px solid var(--navy-deep);
+            box-shadow: 4px 4px 0 var(--navy-deep);
+        }
+
+        .controls input, .controls select {
+            padding: 0.65rem 0.9rem;
+            border: 1.5px solid var(--navy-deep);
+            font-size: 0.94rem;
+            color: var(--text-navy);
+            background: var(--bg-baby-light);
+        }
+
+        .controls input:focus, .controls select:focus {
+            outline: 2px solid var(--butter-yellow);
+            outline-offset: -2px;
+            background: #FFFFFF;
+        }
+
+        .controls input {
+            flex: 1 1 250px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+            gap: 1.35rem;
+        }
+
+        .card {
+            background: var(--card-white);
+            border: 2px solid var(--navy-deep);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 4px 4px 0 var(--navy-deep);
+        }
+
+        .card-image-wrap {
+            width: 100%;
+            height: 190px;
+            background: var(--bg-baby-blue);
+            border-bottom: 2px solid var(--navy-deep);
+            position: relative;
+            overflow: hidden;
+            cursor: zoom-in;
+        }
+
+        .card-image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-body {
+            padding: 1.25rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0.22rem 0.55rem;
+            border: 1px solid var(--navy-deep);
+            letter-spacing: 0.04em;
+        }
+
+        .badge-giveaway {
+            background: var(--giveaway-bg);
+            color: var(--giveaway-text);
+        }
+
+        .badge-lend {
+            background: var(--lend-bg);
+            color: var(--lend-text);
+        }
+
+        .badge-request {
+            background: var(--request-bg);
+            color: var(--request-text);
+        }
+
+        .badge-closed {
+            background: var(--closed-bg);
+            color: var(--closed-text);
+        }
+
+        .duration-pill {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--navy-deep);
+            background: var(--bg-baby-light);
+            border: 1px solid var(--navy-deep);
+            padding: 0.18rem 0.5rem;
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-size: 1.28rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            color: var(--navy-deep);
+        }
+
+        .card-meta {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-bottom: 0.65rem;
+            font-weight: 600;
+        }
+
+        .card-desc {
+            font-size: 0.92rem;
+            color: var(--text-navy);
+            margin-bottom: 0.85rem;
+            flex: 1;
+        }
+
+        .owner-line {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--navy-deep);
+            background: var(--bg-baby-light);
+            border: 1px solid var(--navy-deep);
+            padding: 0.45rem 0.65rem;
+        }
+
+        .claimed-line {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--navy-deep);
+            background: var(--butter-soft);
+            border: 1px solid var(--navy-deep);
+            padding: 0.45rem 0.65rem;
+        }
+
+        .card-footer {
+            border-top: 2px solid var(--navy-deep);
+            padding: 0.85rem 1.25rem;
+            background: var(--bg-baby-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            gap: 0.5rem;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-claim {
+            background: var(--butter-yellow);
+            color: var(--navy-deep);
+            border: 1.5px solid var(--navy-deep);
+            padding: 0.4rem 0.78rem;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .btn-claim:hover {
+            background: var(--butter-yellow-hover);
+        }
+
+        .btn-return {
+            background: #FFFFFF;
+            color: var(--navy-deep);
+            border: 1.5px solid var(--navy-deep);
+            padding: 0.4rem 0.72rem;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .btn-return:hover {
+            background: var(--butter-soft);
+        }
+
+        .btn-delete {
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1.5px solid #991B1B;
+            padding: 0.4rem 0.65rem;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 37, 71, 0.7);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-white);
+            width: 100%;
+            max-width: 500px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 1.75rem;
+            border: 2px solid var(--navy-deep);
+            border-top: 8px solid var(--butter-yellow);
+            box-shadow: 8px 8px 0 var(--navy-deep);
+        }
+
+        .modal h2 {
+            font-family: var(--font-display);
+            color: var(--navy-deep);
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .modal p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            color: var(--navy-deep);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.62rem 0.75rem;
+            border: 1.5px solid var(--navy-deep);
+            font-size: 0.94rem;
+            background: var(--bg-baby-light);
+            color: var(--text-navy);
+        }
+
+        .upload-box {
+            border: 2px dashed var(--navy-deep);
+            padding: 0.85rem;
+            background: var(--bg-baby-blue);
+        }
+
+        .upload-box input[type="file"] {
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-size: 0.88rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.35rem;
+        }
+
+        .btn-cancel {
+            background: #FFFFFF;
+            border: 1.5px solid var(--navy-deep);
+            padding: 0.6rem 1.05rem;
+            cursor: pointer;
+            color: var(--navy-deep);
+            font-weight: 700;
+        }
+
+        .lightbox-img {
+            max-width: 92vw;
+            max-height: 86vh;
+            border: 3px solid var(--butter-yellow);
+        }
+    </style>
+</head>
+<body data-school-slug="{{ school.slug }}" data-school-name="{{ school.name }}">
+
+<header>
+    <div class="nav-inner">
+        <div class="brand-group">
+            <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
+                <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)">
+                    <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
+                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
+                    <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
+                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
+                    <path d="M10 34H22C24.5 34 26.8 33 28.4 31.3"
+                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
+                    <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
+                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
+                    <rect x="28.5" y="28.5" width="8" height="8" fill="#F5E8AA"/>
+                </svg>
+                <div class="logo-wordmark">
+                    <span class="back">BACK</span><span class="track">TRACK</span>
+                </div>
+            </a>
+            <span class="school-pill">{{ school.name }}</span>
+        </div>
+
+        <div class="header-actions">
+            <a href="/s/{{ school.slug }}" class="btn-staff">Lost &amp; Found</a>
+            <select class="header-select" id="headerSchoolSelect" aria-label="Switch School">
+                {% for s in schools %}
+                    <option value="{{ s.slug }}" {% if s.slug == school.slug %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="button" class="btn-primary" id="newBorrowPostBtn">+ Post Item or Request</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="borrow-hero">
+        <div>
+            <h1>Borrow &amp; Pass On</h1>
+            <p>
+                Pass along last year&rsquo;s textbooks or one-time games so they do not go to waste, lend a book for 1 to 2 weeks, or ask if someone at {{ school.name }} has a book you need.
+            </p>
+        </div>
+        <button type="button" class="btn-primary" id="heroPostBtn">+ Add a Listing</button>
+    </section>
+
+    <div class="type-legend">
+        <div class="legend-card" onclick="openCreateModal('giveaway')">
+            <strong>1. Pass On / Keep</strong>
+            <span>Give away previous-year textbooks, guides, or one-time DVD games for juniors to keep.</span>
+        </div>
+        <div class="legend-card" onclick="openCreateModal('lend')">
+            <strong>2. Lend (1 to 2 Weeks)</strong>
+            <span>Lend out a novel, reference book, or game to a classmate and get it back in 1 or 2 weeks.</span>
+        </div>
+        <div class="legend-card" onclick="openCreateModal('request')">
+            <strong>3. Borrow Request</strong>
+            <span>Ask if another student at school has a book you want to read for a week or two.</span>
+        </div>
+    </div>
+
+    <div class="info-banner" id="authBanner">
+        <span>Checking sign-in status for <strong>{{ school.name }}</strong>...</span>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="searchInput" placeholder="Search by book title, grade, subject, or game...">
+        <select id="typeFilter">
+            <option value="all">All Listings</option>
+            <option value="giveaway">Pass On / Keep</option>
+            <option value="lend">Lend (1 to 2 Weeks)</option>
+            <option value="request">Borrow Requests</option>
+        </select>
+        <select id="statusFilter">
+            <option value="available">Open Only</option>
+            <option value="all">Open &amp; Claimed</option>
+            <option value="borrowed">Currently Borrowed</option>
+            <option value="claimed">Passed On</option>
+        </select>
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="Textbooks & Guides">Textbooks &amp; Guides</option>
+            <option value="Novels & Reading">Novels &amp; Reading</option>
+            <option value="Games & DVDs">Games &amp; DVDs</option>
+            <option value="Study & Lab Gear">Study &amp; Lab Gear</option>
+            <option value="Other">Other</option>
+        </select>
+    </div>
+
+    <div class="grid" id="borrowGrid"></div>
+</main>
+
+<div class="modal-backdrop" id="createBorrowModal">
+    <div class="modal">
+        <h2>Post on Borrow &amp; Pass On</h2>
+        <p>Share an item with students at {{ school.name }} or ask to borrow one.</p>
+        <form id="borrowForm">
+            <div class="form-group">
+                <label>Listing Type</label>
+                <select id="postType">
+                    <option value="giveaway">Pass On / Keep (Junior or classmate keeps it)</option>
+                    <option value="lend">Lend (Return after 1 to 2 weeks)</option>
+                    <option value="request">Borrow Request (Looking for a book/item)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Title (Book, Subject &amp; Class, or Game)</label>
+                <input type="text" id="itemTitle" placeholder="e.g., Class 10 Science NCERT Set or Percy Jackson Book 1" required>
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select id="itemCategory">
+                    <option value="Textbooks & Guides">Textbooks &amp; Guides</option>
+                    <option value="Novels & Reading">Novels &amp; Reading</option>
+                    <option value="Games & DVDs">Games &amp; DVDs</option>
+                    <option value="Study & Lab Gear">Study &amp; Lab Gear</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="durationGroup">
+                <label>Borrow Period</label>
+                <select id="itemDuration">
+                    <option value="Keep Forever">Keep Forever (Pass On)</option>
+                    <option value="1 Week">1 Week</option>
+                    <option value="2 Weeks">2 Weeks</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="conditionGroup">
+                <label>Condition</label>
+                <select id="itemCondition">
+                    <option value="Like New">Like New</option>
+                    <option value="Good">Good</option>
+                    <option value="Used / Readable">Used / Readable</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Details (Edition, notes, or where to meet at school)</label>
+                <textarea id="itemDesc" rows="2" placeholder="e.g., Complete set with sample papers, meet near library during break..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Photo (Optional)</label>
+                <div class="upload-box">
+                    <input type="file" id="itemPhoto" accept="image/png, image/jpeg, image/webp, image/gif">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Your Admission No., Name &amp; Class/Section</label>
+                <input type="text" id="ownerInfo" placeholder="e.g., ADM-1042 | Aarav Sharma, Class 11-A" required>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancelBorrowBtn">Cancel</button>
+                <button type="submit" class="btn-primary">Publish Listing</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="lightboxModal">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Full item view">
+</div>
+
+<script>
+    const SCHOOL_SLUG = document.body.dataset.schoolSlug || '';
+    const SCHOOL_NAME = document.body.dataset.schoolName || '';
+    let borrowItems = [];
+    let isSignedIn = false;
+    let isAdmin = false;
+    let currentAdm = '';
+    let currentStudentInfo = '';
+
+    async function init() {
+        document.getElementById('headerSchoolSelect').addEventListener('change', (e) => {
+            window.location.href = `/s/${encodeURIComponent(e.target.value)}/borrow`;
+        });
+        document.getElementById('newBorrowPostBtn').addEventListener('click', () => openCreateModal('giveaway'));
+        document.getElementById('heroPostBtn').addEventListener('click', () => openCreateModal('giveaway'));
+        document.getElementById('cancelBorrowBtn').addEventListener('click', () => closeModal('createBorrowModal'));
+        document.getElementById('lightboxModal').addEventListener('click', () => closeModal('lightboxModal'));
+        document.getElementById('borrowForm').addEventListener('submit', submitBorrowPost);
+        document.getElementById('postType').addEventListener('change', syncFormFields);
+        document.getElementById('searchInput').addEventListener('input', renderItems);
+        document.getElementById('typeFilter').addEventListener('change', renderItems);
+        document.getElementById('statusFilter').addEventListener('change', renderItems);
+        document.getElementById('categoryFilter').addEventListener('change', renderItems);
+
+        try {
+            const res = await fetch(`/api/auth/status?school=${encodeURIComponent(SCHOOL_SLUG)}`);
+            if (res.ok) {
+                const auth = await res.json();
+                isAdmin = Boolean(auth.is_admin);
+                currentAdm = auth.student_admission_no || '';
+                const nameClass = auth.student_name_class || '';
+                currentStudentInfo = [currentAdm, nameClass].filter(Boolean).join(' | ');
+                isSignedIn = Boolean(currentAdm) || isAdmin;
+            }
+        } catch (err) {
+            console.error(err);
+        }
+
+        updateBanner();
+        await loadBorrowItems();
+    }
+
+    function updateBanner() {
+        const banner = document.getElementById('authBanner');
+        if (currentStudentInfo) {
+            banner.innerHTML = `<span>Signed in as <strong>${escapeHtml(currentStudentInfo)}</strong>. Post an item or click Claim / Borrow on any open listing.</span>`;
+        } else if (isAdmin) {
+            banner.innerHTML = `<span>Signed in as <strong>${escapeHtml(SCHOOL_NAME)} Staff</strong>. You can manage and moderate campus listings.</span>`;
+        } else {
+            banner.innerHTML = `<span>You are browsing as a guest. <a href="/student?school=${encodeURIComponent(SCHOOL_SLUG)}&next=borrow" style="color: var(--navy-deep); font-weight: 800;">Sign in with your Admission No.</a> to post, claim, or borrow items.</span>`;
+        }
+    }
+
+    function openCreateModal(defaultType) {
+        if (!isSignedIn) {
+            window.location.href = `/student?school=${encodeURIComponent(SCHOOL_SLUG)}&next=borrow`;
+            return;
+        }
+        document.getElementById('borrowForm').reset();
+        document.getElementById('postType').value = defaultType || 'giveaway';
+        document.getElementById('ownerInfo').value = currentStudentInfo;
+        syncFormFields();
+        openModal('createBorrowModal');
+    }
+
+    function syncFormFields() {
+        const type = document.getElementById('postType').value;
+        const duration = document.getElementById('itemDuration');
+        const condGroup = document.getElementById('conditionGroup');
+
+        if (type === 'giveaway') {
+            duration.value = 'Keep Forever';
+            condGroup.style.display = 'block';
+        } else if (type === 'lend') {
+            if (duration.value === 'Keep Forever') duration.value = '2 Weeks';
+            condGroup.style.display = 'block';
+        } else {
+            if (duration.value === 'Keep Forever') duration.value = '1 Week';
+            condGroup.style.display = 'none';
+        }
+    }
+
+    async function loadBorrowItems() {
+        const grid = document.getElementById('borrowGrid');
+        try {
+            const res = await fetch(`/api/borrow?school=${encodeURIComponent(SCHOOL_SLUG)}`);
+            if (!res.ok) throw new Error('Failed');
+            borrowItems = await res.json();
+            renderItems();
+        } catch (err) {
+            grid.innerHTML = `<p style="color: var(--text-muted);">Could not load listings right now.</p>`;
+        }
+    }
+
+    function renderItems() {
+        const grid = document.getElementById('borrowGrid');
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const typeVal = document.getElementById('typeFilter').value;
+        const statusVal = document.getElementById('statusFilter').value;
+        const catVal = document.getElementById('categoryFilter').value;
+
+        const filtered = borrowItems.filter((item) => {
+            const matchType = typeVal === 'all' || item.post_type === typeVal;
+            const matchStatus = statusVal === 'all' || item.status === statusVal;
+            const matchCat = catVal === 'all' || item.category === catVal;
+            const hay = [item.title, item.category, item.description, item.owner_info, item.duration].join(' ').toLowerCase();
+            const matchQ = !q || hay.includes(q);
+            return matchType && matchStatus && matchCat && matchQ;
+        });
+
+        if (!filtered.length) {
+            grid.innerHTML = `<p style="color: var(--text-muted);">No matching listings yet. Be the first to post a book or game.</p>`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map((item) => {
+            const badgeClass = item.post_type === 'giveaway'
+                ? 'badge-giveaway'
+                : item.post_type === 'lend'
+                    ? 'badge-lend'
+                    : 'badge-request';
+            const badgeText = item.post_type === 'giveaway'
+                ? 'Pass On / Keep'
+                : item.post_type === 'lend'
+                    ? 'Lend'
+                    : 'Borrow Request';
+
+            const actionLabel = item.post_type === 'giveaway'
+                ? 'Claim to Keep'
+                : item.post_type === 'lend'
+                    ? 'Borrow'
+                    : 'Offer to Lend';
+
+            const isOwner = Boolean(currentAdm) && currentAdm.toLowerCase() === (item.owner_admission_no || '').toLowerCase();
+            const canManage = isOwner || isAdmin;
+
+            const photoHtml = item.image_url
+                ? `<div class="card-image-wrap" onclick="openLightbox('${escapeAttr(item.image_url)}')">
+                        <img src="${escapeAttr(item.image_url)}" alt="${escapeAttr(item.title)}">
+                   </div>`
+                : '';
+
+            let buttons = '';
+            if (item.status === 'available' && !isOwner) {
+                buttons += `<button type="button" class="btn-claim" onclick="takeItem(${item.id})">${actionLabel}</button>`;
+            }
+            if (item.status === 'borrowed' && canManage) {
+                buttons += `<button type="button" class="btn-return" onclick="returnItem(${item.id})">Mark Returned</button>`;
+            }
+            if (canManage) {
+                buttons += `<button type="button" class="btn-delete" onclick="deleteBorrowItem(${item.id})">Delete</button>`;
+            }
+
+            const statusBadge = item.status !== 'available'
+                ? `<span class="badge badge-closed">${item.status === 'borrowed' ? 'Borrowed' : 'Passed On'}</span>`
+                : '';
+
+            return `
+                <article class="card">
+                    ${photoHtml}
+                    <div class="card-body">
+                        <div class="card-top">
+                            <div>
+                                <span class="badge ${badgeClass}">${badgeText}</span>
+                                ${statusBadge}
+                            </div>
+                            <span class="duration-pill">${escapeHtml(item.duration)}</span>
+                        </div>
+                        <h3>${escapeHtml(item.title)}</h3>
+                        <div class="card-meta">${escapeHtml(item.category)}${item.post_type !== 'request' ? ' &bull; Condition: ' + escapeHtml(item.condition) : ''}</div>
+                        <p class="card-desc">${escapeHtml(item.description)}</p>
+                        <div class="owner-line">Posted by: ${escapeHtml(item.owner_info)}</div>
+                        ${item.claimed_by ? `<div class="claimed-line">${item.post_type === 'request' ? 'Offered by' : 'Claimed by'}: ${escapeHtml(item.claimed_by)}</div>` : ''}
+                    </div>
+                    <div class="card-footer">
+                        <span>${escapeHtml(item.date)}</span>
+                        <div class="card-actions">${buttons}</div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    async function submitBorrowPost(e) {
+        e.preventDefault();
+        const formData = new FormData();
+        formData.append('school', SCHOOL_SLUG);
+        formData.append('post_type', document.getElementById('postType').value);
+        formData.append('title', document.getElementById('itemTitle').value.trim());
+        formData.append('category', document.getElementById('itemCategory').value);
+        formData.append('duration', document.getElementById('itemDuration').value);
+        formData.append('condition', document.getElementById('itemCondition').value);
+        formData.append('description', document.getElementById('itemDesc').value.trim());
+        formData.append('owner_info', document.getElementById('ownerInfo').value.trim());
+
+        const photo = document.getElementById('itemPhoto').files[0];
+        if (photo) formData.append('photo', photo);
+
+        const res = await fetch('/api/borrow', { method: 'POST', body: formData });
+        if (res.ok) {
+            closeModal('createBorrowModal');
+            await loadBorrowItems();
+        } else {
+            const err = await res.json().catch(() => ({}));
+            alert(err.error || 'Could not publish listing.');
+        }
+    }
+
+    async function takeItem(id) {
+        if (!isSignedIn) {
+            window.location.href = `/student?school=${encodeURIComponent(SCHOOL_SLUG)}&next=borrow`;
+            return;
+        }
+        const res = await fetch(`/api/borrow/${id}/action`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ school: SCHOOL_SLUG, action: 'claim' })
+        });
+        if (res.ok) {
+            await loadBorrowItems();
+        } else {
+            const err = await res.json().catch(() => ({}));
+            alert(err.error || 'Could not update listing.');
+        }
+    }
+
+    async function returnItem(id) {
+        const res = await fetch(`/api/borrow/${id}/action`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ school: SCHOOL_SLUG, action: 'return' })
+        });
+        if (res.ok) {
+            await loadBorrowItems();
+        }
+    }
+
+    async function deleteBorrowItem(id) {
+        const res = await fetch(`/api/borrow/${id}?school=${encodeURIComponent(SCHOOL_SLUG)}`, {
+            method: 'DELETE'
+        });
+        if (res.ok) {
+            await loadBorrowItems();
+        }
+    }
+
+    function openLightbox(url) {
+        document.getElementById('lightboxImg').src = url;
+        openModal('lightboxModal');
+    }
+
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+        return escapeHtml(str);
+    }
+
+    init();
+</script>
+</body>
+</html>

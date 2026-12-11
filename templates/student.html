@@ -11,9 +11,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="BACKTRACK">
     <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
     <style>
         :root {
             --bg-baby-blue: #E6F2FF;
@@ -184,6 +184,36 @@
             background: #FFFFFF;
         }
 
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrap input {
+            padding-right: 2.6rem;
+        }
+
+        .toggle-pass-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 2.5rem;
+            border: none;
+            border-left: 1.5px solid var(--navy-deep);
+            color: var(--navy-deep);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--butter-soft);
+        }
+
+        .toggle-pass-btn:hover {
+            background: var(--butter-yellow);
+        }
+
         .btn-submit {
             width: 100%;
             background-color: var(--butter-yellow);
@@ -231,7 +261,7 @@
 <header>
     <div class="nav-inner">
         <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
-            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)">
                 <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
                       stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
                 <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
@@ -270,6 +300,7 @@
         {% if must_change %}
         <form method="POST" action="/student">
             <input type="hidden" name="mode" value="change_password">
+            <input type="hidden" name="next" value="{{ next_view }}">
             <div class="form-group">
                 <label for="schoolSelect">School</label>
                 <select id="schoolSelect" name="school" required onchange="onSchoolChange(this.value)">
@@ -284,21 +315,46 @@
             </div>
             <div class="form-group">
                 <label for="currentPassword">Current Password</label>
-                <input type="password" id="currentPassword" name="current_password" placeholder="Default: {{ default_student_password }}" required>
+                <div class="password-wrap">
+                    <input type="password" id="currentPassword" name="current_password" placeholder="Default: {{ default_student_password }}" required>
+                    <button type="button" class="toggle-pass-btn" data-target="currentPassword" aria-label="Show or hide current password">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div class="form-group">
                 <label for="newPassword">New Password</label>
-                <input type="password" id="newPassword" name="new_password" placeholder="At least 6 characters" required>
+                <div class="password-wrap">
+                    <input type="password" id="newPassword" name="new_password" placeholder="At least 6 characters" required>
+                    <button type="button" class="toggle-pass-btn" data-target="newPassword" aria-label="Show or hide new password">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div class="form-group">
                 <label for="confirmPassword">Confirm New Password</label>
-                <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter new password" required>
+                <div class="password-wrap">
+                    <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter new password" required>
+                    <button type="button" class="toggle-pass-btn" data-target="confirmPassword" aria-label="Show or hide confirm new password">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <button type="submit" class="btn-submit">Save Password &amp; Continue</button>
         </form>
         {% else %}
         <form method="POST" action="/student">
             <input type="hidden" name="mode" value="login">
+            <input type="hidden" name="next" value="{{ next_view }}">
             <div class="form-group">
                 <label for="schoolSelect">School</label>
                 <select id="schoolSelect" name="school" required onchange="onSchoolChange(this.value)">
@@ -313,7 +369,15 @@
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                <div class="password-wrap">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    <button type="button" class="toggle-pass-btn" data-target="password" aria-label="Show or hide password">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <button type="submit" class="btn-submit">Sign In</button>
         </form>
@@ -321,11 +385,11 @@
 
         <div class="footer-links">
             {% if must_change %}
-                <a href="/student?school={{ selected_slug }}">&larr; Back to Sign In</a>
+                <a href="/student?school={{ selected_slug }}&next={{ next_view }}">&larr; Back to Sign In</a>
             {% else %}
-                <a href="/student?school={{ selected_slug }}&mode=change_password">Change Password</a>
+                <a href="/student?school={{ selected_slug }}&mode=change_password&next={{ next_view }}">Change Password</a>
             {% endif %}
-            <a href="/s/{{ selected_slug }}">Browse Portal</a>
+            <a href="{% if next_view == 'borrow' %}/s/{{ selected_slug }}/borrow{% else %}/s/{{ selected_slug }}{% endif %}">Browse Portal</a>
         </div>
     </div>
 </main>
@@ -336,6 +400,14 @@
         url.searchParams.set('school', slug);
         window.location.href = url.toString();
     }
+
+    document.querySelectorAll('.toggle-pass-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        });
+    });
 </script>
 </body>
 </html>

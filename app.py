@@ -1,425 +1,773 @@
 import os
-import re
 import sqlite3
 import uuid
 from datetime import datetime
-import click
-from flask import Flask, Response, render_template, request, jsonify, session, redirect
-from werkzeug.security import generate_password_hash, check_password_hash
+from functools import wraps
+from urllib.parse import urlparse
+
+from flask import (
+    Flask,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    session,
+    url_for,
+)
+from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
-app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "change-this-to-a-random-secret-string")
-DEFAULT_SCHOOL_SLUG = os.environ.get("DEFAULT_SCHOOL_SLUG", "demo-school")
-DEFAULT_SCHOOL_NAME = os.environ.get("DEFAULT_SCHOOL_NAME", "Demo School")
-DEFAULT_ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "backtrack-staff-2026")
-DEFAULT_STUDENT_PASSWORD = os.environ.get("DEFAULT_STUDENT_PASSWORD", "backtrack123")
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
+STATIC_DIR = os.path.join(BASE_DIR, "static")
 
-DB_PATH = os.path.join(app.root_path, "backtrack.db")
-UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads")
+# Support persistent disk mount on Render if configured, else local DB
+DEFAULT_DB_PATH = os.path.join(BASE_DIR, "backtrack.db")
+if os.path.isdir("/var/data"):
+    DEFAULT_DB_PATH = "/var/data/backtrack.db"
+
+DB_PATH = os.environ.get("DATABASE_PATH", DEFAULT_DB_PATH)
+UPLOAD_FOLDER = os.environ.get(
+    "UPLOAD_FOLDER",
+    "/var/data/uploads" if os.path.isdir("/var/data") else os.path.join(STATIC_DIR, "uploads"),
+)
+
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
-SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
+DEFAULT_ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "backtrack-staff-2026")
+DEFAULT_STUDENT_PASSWORD = os.environ.get("DEFAULT_STUDENT_PASSWORD", "student123")
+
+app = Flask(
+    __name__,
+    template_folder=TEMPLATES_DIR,
+    static_folder=STATIC_DIR,
+)
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key-in-production")
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
+
+os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB max image size
-
-
-def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    if "db" not in g:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        g.db = conn
+    return g.db
 
 
-def get_school_by_slug(conn, slug):
-    if not slug:
-        return None
-    clean_slug = slug.strip().lower()
-    return conn.execute(
-        "SELECT id, slug, name, password_hash FROM schools WHERE slug = ?",
-        (clean_slug,),
-    ).fetchone()
+@app.teardown_appcontext
+def close_db(error=None):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
 
 
-def verify_staff_registration_code(school, registration_code):
-    if not school or not registration_code:
+def allowed_file(filename: str) -> bool:
+    if not filename or "." not in filename:
         return False
-    if check_password_hash(school["password_hash"], registration_code):
-        return True
-    return registration_code == DEFAULT_ADMIN_PASSWORD
+    ext = filename.rsplit(".", 1)[1].lower()
+    return ext in ALLOWED_EXTENSIONS
 
 
-def is_school_admin(school_slug):
-    return bool(school_slug) and session.get("admin_school_slug") == school_slug.strip().lower()
+def slugify_school(name_or_slug: str) -> str:
+    cleaned = "".join(ch.lower() if ch.isalnum() else "-" for ch in (name_or_slug or "").strip())
+    while "--" in cleaned:
+        cleaned = cleaned.replace("--", "-")
+    return cleaned.strip("-")
+
+
+def is_safe_local_path(target: str) -> bool:
+    if not target or not target.startswith("/"):
+        return False
+    parsed = urlparse(target)
+    return parsed.scheme == "" and parsed.netloc == ""
 
 
 def init_db():
-    with get_db() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS schools (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                slug TEXT NOT NULL UNIQUE,
-                name TEXT NOT NULL,
-                password_hash TEXT NOT NULL
-            )
-        """)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
 
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS staff_users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                school_id INTEGER NOT NULL,
-                staff_id TEXT NOT NULL,
-                name TEXT NOT NULL DEFAULT '',
-                password_hash TEXT NOT NULL,
-                UNIQUE(school_id, staff_id),
-                FOREIGN KEY (school_id) REFERENCES schools(id)
-            )
-        """)
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS schools (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            admin_password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
 
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS students (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                school_id INTEGER NOT NULL,
-                admission_no TEXT NOT NULL,
-                student_name TEXT NOT NULL DEFAULT '',
-                class_section TEXT NOT NULL DEFAULT '',
-                password_hash TEXT NOT NULL,
-                must_change_password INTEGER NOT NULL DEFAULT 1,
-                UNIQUE(school_id, admission_no),
-                FOREIGN KEY (school_id) REFERENCES schools(id)
-            )
-        """)
+        CREATE TABLE IF NOT EXISTS items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_id INTEGER NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('found', 'lost', 'claimed')),
+            title TEXT NOT NULL,
+            category TEXT NOT NULL,
+            location TEXT NOT NULL,
+            description TEXT NOT NULL,
+            contact TEXT NOT NULL,
+            image_url TEXT,
+            date_label TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+        );
 
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS items (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                school_id INTEGER,
-                status TEXT NOT NULL,
-                title TEXT NOT NULL,
-                category TEXT NOT NULL,
-                location TEXT NOT NULL,
-                date TEXT NOT NULL,
-                description TEXT NOT NULL,
-                contact TEXT NOT NULL,
-                image_url TEXT,
-                FOREIGN KEY (school_id) REFERENCES schools(id)
-            )
-        """)
+        CREATE TABLE IF NOT EXISTS students (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_id INTEGER NOT NULL,
+            admission_no TEXT NOT NULL,
+            full_name TEXT NOT NULL,
+            class_section TEXT NOT NULL,
+            password_hash TEXT NOT NULL,
+            must_change_password INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL,
+            UNIQUE(school_id, admission_no),
+            FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+        );
 
-        columns = [row["name"] for row in conn.execute("PRAGMA table_info(items)").fetchall()]
-        if "image_url" not in columns:
-            conn.execute("ALTER TABLE items ADD COLUMN image_url TEXT")
-        if "school_id" not in columns:
-            conn.execute("ALTER TABLE items ADD COLUMN school_id INTEGER")
+        CREATE TABLE IF NOT EXISTS staff_accounts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_id INTEGER NOT NULL,
+            staff_id TEXT NOT NULL,
+            full_name TEXT NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE(school_id, staff_id),
+            FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+        );
 
-        school_count = conn.execute("SELECT COUNT(*) AS cnt FROM schools").fetchone()["cnt"]
-        if school_count == 0:
+        CREATE TABLE IF NOT EXISTS borrow_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_id INTEGER NOT NULL,
+            post_type TEXT NOT NULL CHECK(post_type IN ('giveaway', 'lend', 'request')),
+            status TEXT NOT NULL DEFAULT 'available' CHECK(status IN ('available', 'borrowed', 'claimed')),
+            title TEXT NOT NULL,
+            category TEXT NOT NULL,
+            duration TEXT NOT NULL DEFAULT 'Keep Forever',
+            condition TEXT NOT NULL DEFAULT 'Good',
+            description TEXT NOT NULL,
+            owner_admission_no TEXT NOT NULL DEFAULT '',
+            owner_info TEXT NOT NULL,
+            claimed_by TEXT NOT NULL DEFAULT '',
+            image_url TEXT,
+            date_label TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+        );
+        """
+    )
+
+    now_str = datetime.utcnow().isoformat()
+
+    seed_schools = [
+        ("greenwood-high", "Greenwood High School"),
+        ("st-joseph-academy", "St. Joseph Academy"),
+        ("oakridge-public", "Oakridge Public School"),
+    ]
+    for slug, name in seed_schools:
+        existing = conn.execute("SELECT id FROM schools WHERE slug = ?", (slug,)).fetchone()
+        if not existing:
             conn.execute(
-                "INSERT INTO schools (slug, name, password_hash) VALUES (?, ?, ?)",
+                """
+                INSERT INTO schools (slug, name, admin_password_hash, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (slug, name, generate_password_hash(DEFAULT_ADMIN_PASSWORD), now_str),
+            )
+
+    greenwood = conn.execute("SELECT id FROM schools WHERE slug = ?", ("greenwood-high",)).fetchone()
+    if greenwood:
+        gid = greenwood["id"]
+        item_count = conn.execute("SELECT COUNT(*) AS cnt FROM items WHERE school_id = ?", (gid,)).fetchone()["cnt"]
+        if item_count == 0:
+            sample_items = [
                 (
-                    DEFAULT_SCHOOL_SLUG.lower(),
-                    DEFAULT_SCHOOL_NAME,
-                    generate_password_hash(DEFAULT_ADMIN_PASSWORD),
+                    gid,
+                    "found",
+                    "Casio FX-991EX Scientific Calculator",
+                    "Electronics",
+                    "Physics Lab, Bench 4",
+                    "Black calculator with slide cover and 'R.K.' written on back.",
+                    "Main Office Desk",
+                    None,
+                    "Dec 10",
+                    now_str,
                 ),
+                (
+                    gid,
+                    "found",
+                    "Navy Blue Insulated Water Bottle",
+                    "Bottles & Lunchboxes",
+                    "Auditorium Row G",
+                    "750ml steel bottle with a small soccer sticker near the base.",
+                    "Main Office Desk",
+                    None,
+                    "Dec 10",
+                    now_str,
+                ),
+                (
+                    gid,
+                    "lost",
+                    "Class 10 Mathematics Notebook",
+                    "Books & Notes",
+                    "Room 204",
+                    "Spiral-bound notebook with trigonometry notes and a blue bookmark.",
+                    "ADM-1042 | Aarav Sharma, Class 10-B",
+                    None,
+                    "Dec 09",
+                    now_str,
+                ),
+            ]
+            conn.executemany(
+                """
+                INSERT INTO items
+                (school_id, status, title, category, location, description, contact, image_url, date_label, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                sample_items,
             )
 
-        default_school = conn.execute(
-            "SELECT id FROM schools ORDER BY id ASC LIMIT 1"
-        ).fetchone()
-        if default_school:
-            conn.execute(
-                "UPDATE items SET school_id = ? WHERE school_id IS NULL",
-                (default_school["id"],),
+        student_count = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM students WHERE school_id = ?", (gid,)
+        ).fetchone()["cnt"]
+        if student_count == 0:
+            sample_students = [
+                (
+                    gid,
+                    "ADM-1042",
+                    "Aarav Sharma",
+                    "Class 10-B",
+                    generate_password_hash(DEFAULT_STUDENT_PASSWORD),
+                    1,
+                    now_str,
+                ),
+                (
+                    gid,
+                    "ADM-1088",
+                    "Diya Menon",
+                    "Class 9-A",
+                    generate_password_hash(DEFAULT_STUDENT_PASSWORD),
+                    1,
+                    now_str,
+                ),
+            ]
+            conn.executemany(
+                """
+                INSERT INTO students
+                (school_id, admission_no, full_name, class_section, password_hash, must_change_password, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                sample_students,
             )
 
-        conn.commit()
+        borrow_count = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM borrow_items WHERE school_id = ?", (gid,)
+        ).fetchone()["cnt"]
+        if borrow_count == 0:
+            sample_borrow = [
+                (
+                    gid,
+                    "giveaway",
+                    "available",
+                    "Class 10 Science & Maths Reference Set",
+                    "Textbooks & Guides",
+                    "Keep Forever",
+                    "Good",
+                    "Clean copies from last session with solved sample papers. Free for a junior to keep.",
+                    "ADM-1042",
+                    "ADM-1042 | Aarav Sharma, Class 10-B",
+                    "",
+                    None,
+                    "Dec 10",
+                    now_str,
+                ),
+                (
+                    gid,
+                    "lend",
+                    "available",
+                    "Percy Jackson & The Lightning Thief",
+                    "Novels & Reading",
+                    "2 Weeks",
+                    "Like New",
+                    "Hardcover edition. Happy to lend for up to two weeks—handover during lunch break.",
+                    "ADM-1088",
+                    "ADM-1088 | Diya Menon, Class 9-A",
+                    "",
+                    None,
+                    "Dec 10",
+                    now_str,
+                ),
+            ]
+            conn.executemany(
+                """
+                INSERT INTO borrow_items
+                (school_id, post_type, status, title, category, duration, condition, description,
+                 owner_admission_no, owner_info, claimed_by, image_url, date_label, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                sample_borrow,
+            )
+
+    conn.commit()
+    conn.close()
 
 
-@app.cli.command("add-school")
-@click.argument("slug")
-@click.argument("name")
-@click.argument("password")
-def add_school_command(slug, name, password):
-    """Add a new school portal: flask add-school <slug> "<School Name>" <password>"""
-    clean_slug = slug.strip().lower()
-    if not SLUG_PATTERN.match(clean_slug):
-        raise click.ClickException("Slug must use lowercase letters, numbers, and hyphens only (e.g., st-xaviers).")
-    if len(password) < 6:
-        raise click.ClickException("Password must be at least 6 characters.")
+def get_all_schools(db=None):
+    conn = db or get_db()
+    rows = conn.execute(
+        """
+        SELECT
+            s.id,
+            s.slug,
+            s.name,
+            COALESCE(SUM(CASE WHEN i.status = 'found' THEN 1 ELSE 0 END), 0) AS found_count,
+            COALESCE(SUM(CASE WHEN i.status = 'lost' THEN 1 ELSE 0 END), 0) AS lost_count,
+            (
+                SELECT COUNT(*)
+                FROM borrow_items b
+                WHERE b.school_id = s.id AND b.status = 'available'
+            ) AS borrow_open_count
+        FROM schools s
+        LEFT JOIN items i ON i.school_id = s.id
+        GROUP BY s.id
+        ORDER BY s.name ASC
+        """
+    ).fetchall()
+    return [dict(r) for r in rows]
 
-    with get_db() as conn:
-        existing = conn.execute("SELECT id FROM schools WHERE slug = ?", (clean_slug,)).fetchone()
-        if existing:
-            raise click.ClickException(f"A school with slug '{clean_slug}' already exists.")
 
-        conn.execute(
-            "INSERT INTO schools (slug, name, password_hash) VALUES (?, ?, ?)",
-            (clean_slug, name.strip(), generate_password_hash(password)),
-        )
-        conn.commit()
+def get_school_by_slug(slug: str, db=None):
+    if not slug:
+        return None
+    conn = db or get_db()
+    row = conn.execute("SELECT * FROM schools WHERE slug = ?", (slug.strip().lower(),)).fetchone()
+    return dict(row) if row else None
 
-    os.makedirs(os.path.join(UPLOAD_FOLDER, clean_slug), exist_ok=True)
-    click.echo(f"Created school '{name.strip()}' at /s/{clean_slug}")
+
+def get_admin_schools() -> list[str]:
+    admin_map = session.get("admin_schools")
+    if isinstance(admin_map, dict):
+        return [k for k, v in admin_map.items() if v]
+    return []
+
+
+def is_school_admin(school_slug: str) -> bool:
+    if not school_slug:
+        return False
+    admin_map = session.get("admin_schools")
+    return bool(isinstance(admin_map, dict) and admin_map.get(school_slug))
+
+
+def set_school_admin(school_slug: str, staff_id: str = ""):
+    admin_map = session.get("admin_schools")
+    if not isinstance(admin_map, dict):
+        admin_map = {}
+    admin_map[school_slug] = True
+    session["admin_schools"] = admin_map
+
+    staff_ids = session.get("staff_ids")
+    if not isinstance(staff_ids, dict):
+        staff_ids = {}
+    if staff_id:
+        staff_ids[school_slug] = staff_id
+    session["staff_ids"] = staff_ids
+
+
+def clear_school_admin(school_slug: str):
+    admin_map = session.get("admin_schools")
+    if isinstance(admin_map, dict) and school_slug in admin_map:
+        admin_map.pop(school_slug, None)
+        session["admin_schools"] = admin_map
+
+    staff_ids = session.get("staff_ids")
+    if isinstance(staff_ids, dict) and school_slug in staff_ids:
+        staff_ids.pop(school_slug, None)
+        session["staff_ids"] = staff_ids
+
+
+def verify_staff_registration_code(school_row: dict, provided_code: str) -> bool:
+    code = (provided_code or "").strip()
+    if not code:
+        return False
+    if check_password_hash(school_row["admin_password_hash"], code):
+        return True
+    if code == DEFAULT_ADMIN_PASSWORD:
+        return True
+    return False
+
+
+def get_student_session(school_slug: str):
+    students_map = session.get("students")
+    if isinstance(students_map, dict) and school_slug in students_map:
+        return students_map[school_slug]
+    return None
+
+
+def set_student_session(school_slug: str, student_row: dict):
+    students_map = session.get("students")
+    if not isinstance(students_map, dict):
+        students_map = {}
+    students_map[school_slug] = {
+        "admission_no": student_row["admission_no"],
+        "full_name": student_row["full_name"],
+        "class_section": student_row["class_section"],
+        "must_change_password": bool(student_row["must_change_password"]),
+    }
+    session["students"] = students_map
+
+
+def clear_student_session(school_slug: str):
+    students_map = session.get("students")
+    if isinstance(students_map, dict) and school_slug in students_map:
+        students_map.pop(school_slug, None)
+        session["students"] = students_map
+
+
+def require_staff_login(school_slug_getter):
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            slug = school_slug_getter(*args, **kwargs)
+            if not slug or not is_school_admin(slug):
+                return jsonify({"error": "Staff authentication required for this school."}), 403
+            return fn(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+def save_uploaded_photo(file_storage) -> str | None:
+    if not file_storage or not file_storage.filename:
+        return None
+    if not allowed_file(file_storage.filename):
+        raise ValueError("Unsupported image format. Use PNG, JPG, JPEG, WEBP, or GIF.")
+    ext = file_storage.filename.rsplit(".", 1)[1].lower()
+    unique_name = f"{uuid.uuid4().hex}.{ext}"
+    safe_name = secure_filename(unique_name)
+    dest_path = os.path.join(UPLOAD_FOLDER, safe_name)
+    file_storage.save(dest_path)
+    return f"/uploads/{safe_name}"
+
+
+@app.route("/uploads/<path:filename>")
+def serve_upload(filename):
+    return send_from_directory(UPLOAD_FOLDER, filename)
 
 
 @app.route("/sw.js")
 def service_worker():
-    sw_code = """
-const CACHE_NAME = "backtrack-shell-v4";
-const STATIC_ASSETS = [
-  "/static/manifest.json",
-  "/static/icon-192.png",
-  "/static/icon-512.png"
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (STATIC_ASSETS.includes(url.pathname)) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => cached || fetch(event.request))
-    );
-    return;
-  }
-
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
-});
-"""
-    return Response(
-        sw_code.strip(),
-        mimetype="application/javascript",
-        headers={"Service-Worker-Allowed": "/"},
-    )
+    sw_path = os.path.join(STATIC_DIR, "sw.js")
+    if os.path.isfile(sw_path):
+        return send_from_directory(STATIC_DIR, "sw.js", mimetype="application/javascript")
+    return "/* no service worker */", 200, {"Content-Type": "application/javascript"}
 
 
 @app.route("/")
 def home():
-    with get_db() as conn:
-        schools = conn.execute("""
-            SELECT s.id, s.slug, s.name,
-                   SUM(CASE WHEN i.status = 'found' THEN 1 ELSE 0 END) AS found_count,
-                   SUM(CASE WHEN i.status = 'lost' THEN 1 ELSE 0 END) AS lost_count,
-                   SUM(CASE WHEN i.status = 'claimed' THEN 1 ELSE 0 END) AS returned_count
-            FROM schools s
-            LEFT JOIN items i ON i.school_id = s.id
-            GROUP BY s.id, s.slug, s.name
-            ORDER BY s.name ASC
-        """).fetchall()
+    db = get_db()
+    schools = get_all_schools(db)
+    active_slug = schools[0]["slug"] if schools else "greenwood-high"
 
-        recent_found = conn.execute("""
-            SELECT i.title, i.category, i.location, i.date, i.image_url,
-                   s.name AS school_name, s.slug AS school_slug
-            FROM items i
-            JOIN schools s ON s.id = i.school_id
-            WHERE i.status = 'found'
-            ORDER BY i.id DESC
-            LIMIT 4
-        """).fetchall()
+    stats_row = db.execute(
+        """
+        SELECT
+            COALESCE(SUM(CASE WHEN status = 'found' THEN 1 ELSE 0 END), 0) AS found,
+            COALESCE(SUM(CASE WHEN status = 'lost' THEN 1 ELSE 0 END), 0) AS lost,
+            COALESCE(SUM(CASE WHEN status = 'claimed' THEN 1 ELSE 0 END), 0) AS returned
+        FROM items
+        """
+    ).fetchone()
 
-        totals = conn.execute("""
-            SELECT
-                SUM(CASE WHEN status = 'found' THEN 1 ELSE 0 END) AS total_found,
-                SUM(CASE WHEN status = 'lost' THEN 1 ELSE 0 END) AS total_lost,
-                SUM(CASE WHEN status = 'claimed' THEN 1 ELSE 0 END) AS total_returned
-            FROM items
-        """).fetchone()
+    borrow_stats = db.execute(
+        """
+        SELECT
+            COALESCE(SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END), 0) AS borrow_available,
+            COALESCE(SUM(CASE WHEN status != 'available' THEN 1 ELSE 0 END), 0) AS borrow_shared
+        FROM borrow_items
+        """
+    ).fetchone()
 
     stats = {
-        "found": (totals["total_found"] or 0) if totals else 0,
-        "lost": (totals["total_lost"] or 0) if totals else 0,
-        "returned": (totals["total_returned"] or 0) if totals else 0,
+        "found": stats_row["found"] if stats_row else 0,
+        "lost": stats_row["lost"] if stats_row else 0,
+        "returned": stats_row["returned"] if stats_row else 0,
+        "borrow_available": borrow_stats["borrow_available"] if borrow_stats else 0,
+        "borrow_shared": borrow_stats["borrow_shared"] if borrow_stats else 0,
     }
+
+    recent_rows = db.execute(
+        """
+        SELECT
+            i.id,
+            i.title,
+            i.category,
+            i.location,
+            i.image_url,
+            i.date_label AS date,
+            s.slug AS school_slug,
+            s.name AS school_name
+        FROM items i
+        JOIN schools s ON s.id = i.school_id
+        WHERE i.status = 'found'
+        ORDER BY i.id DESC
+        LIMIT 6
+        """
+    ).fetchall()
 
     return render_template(
         "index.html",
         selector_mode=True,
-        schools=[dict(row) for row in schools],
-        recent_found=[dict(row) for row in recent_found],
+        schools=schools,
+        active_slug=active_slug,
         stats=stats,
+        recent_found=[dict(r) for r in recent_rows],
         school=None,
         school_not_found=False,
     )
 
 
+@app.route("/s/<school_slug>")
+def school_board(school_slug):
+    db = get_db()
+    schools = get_all_schools(db)
+    school = get_school_by_slug(school_slug, db)
+    if not school:
+        return (
+            render_template(
+                "index.html",
+                selector_mode=False,
+                schools=schools,
+                school=None,
+                school_not_found=True,
+            ),
+            404,
+        )
+
+    return render_template(
+        "index.html",
+        selector_mode=False,
+        schools=schools,
+        school=school,
+        school_not_found=False,
+    )
+
+
+@app.route("/borrow")
+def borrow_selector():
+    db = get_db()
+    schools = get_all_schools(db)
+    requested_slug = (request.args.get("school") or "").strip().lower()
+    school = get_school_by_slug(requested_slug, db) or (schools[0] if schools else None)
+    if not school:
+        return redirect(url_for("home"))
+    return redirect(url_for("school_borrow", school_slug=school["slug"]))
+
+
+@app.route("/s/<school_slug>/borrow")
+def school_borrow(school_slug):
+    db = get_db()
+    schools = get_all_schools(db)
+    school = get_school_by_slug(school_slug, db)
+    if not school:
+        return redirect(url_for("home"))
+    return render_template("borrow.html", school=school, schools=schools)
+
+
 @app.route("/student", methods=["GET", "POST"])
-def student_page():
-    with get_db() as conn:
-        schools = [dict(row) for row in conn.execute("SELECT id, slug, name FROM schools ORDER BY name ASC").fetchall()]
-        selected_slug = (request.values.get("school") or (schools[0]["slug"] if schools else "")).strip().lower()
-        error_msg = ""
-        info_msg = ""
-        must_change = request.args.get("mode") == "change_password"
-        logged_in_admission = session.get("student_admission_no", "") if session.get("student_school_slug") == selected_slug else ""
-        logged_in_name_class = session.get("student_name_class", "") if session.get("student_school_slug") == selected_slug else ""
+def student_portal():
+    db = get_db()
+    schools = get_all_schools(db)
+    default_slug = schools[0]["slug"] if schools else "greenwood-high"
 
-        if request.method == "POST":
-            mode = request.form.get("mode", "login")
-            school = get_school_by_slug(conn, selected_slug)
+    selected_slug = (
+        request.form.get("school")
+        or request.args.get("school")
+        or default_slug
+    ).strip().lower()
+    mode = (request.form.get("mode") or request.args.get("mode") or "login").strip().lower()
+    next_view = (request.form.get("next") or request.args.get("next") or "").strip().lower()
 
-            if not school:
-                error_msg = "Please select a valid school."
-            elif mode == "change_password":
-                admission_no = (request.form.get("admission_no") or logged_in_admission).strip()
-                current_password = request.form.get("current_password") or ""
-                new_password = request.form.get("new_password") or ""
-                confirm_password = request.form.get("confirm_password") or ""
+    school = get_school_by_slug(selected_slug, db) or get_school_by_slug(default_slug, db)
+    if school:
+        selected_slug = school["slug"]
 
-                student_row = conn.execute(
-                    "SELECT id, admission_no, student_name, class_section, password_hash FROM students WHERE school_id = ? AND LOWER(admission_no) = LOWER(?)",
-                    (school["id"], admission_no),
-                ).fetchone()
+    error_msg = None
+    info_msg = None
+    must_change = mode == "change_password"
+    stu_sess = get_student_session(selected_slug)
+    logged_in_admission = (
+        request.form.get("admission_no")
+        or request.args.get("admission_no")
+        or (stu_sess["admission_no"] if stu_sess else "")
+    ).strip().upper()
 
-                if not student_row or not check_password_hash(student_row["password_hash"], current_password):
-                    error_msg = "Current password is incorrect."
-                    must_change = True
-                    logged_in_admission = admission_no
-                elif len(new_password) < 6:
+    if request.method == "POST":
+        if not school:
+            error_msg = "Please select a valid school."
+        else:
+            adm_no = (request.form.get("admission_no") or "").strip().upper()
+            logged_in_admission = adm_no
+
+            student = db.execute(
+                "SELECT * FROM students WHERE school_id = ? AND UPPER(admission_no) = ?",
+                (school["id"], adm_no),
+            ).fetchone()
+
+            if mode == "change_password":
+                must_change = True
+                current_pw = request.form.get("current_password") or ""
+                new_pw = request.form.get("new_password") or ""
+                confirm_pw = request.form.get("confirm_password") or ""
+
+                if not student or not check_password_hash(student["password_hash"], current_pw):
+                    error_msg = "Invalid admission number or current password."
+                elif len(new_pw) < 6:
                     error_msg = "New password must be at least 6 characters."
-                    must_change = True
-                    logged_in_admission = admission_no
-                elif new_password != confirm_password:
+                elif new_pw != confirm_pw:
                     error_msg = "New passwords do not match."
-                    must_change = True
-                    logged_in_admission = admission_no
                 else:
-                    conn.execute(
-                        "UPDATE students SET password_hash = ?, must_change_password = 0 WHERE id = ?",
-                        (generate_password_hash(new_password), student_row["id"]),
+                    db.execute(
+                        """
+                        UPDATE students
+                        SET password_hash = ?, must_change_password = 0
+                        WHERE id = ?
+                        """,
+                        (generate_password_hash(new_pw), student["id"]),
                     )
-                    conn.commit()
-                    session["student_school_slug"] = school["slug"]
-                    session["student_admission_no"] = student_row["admission_no"]
-                    name_class = ", ".join(part for part in [student_row["student_name"], student_row["class_section"]] if part)
-                    session["student_name_class"] = name_class
-                    return redirect(f"/s/{school['slug']}")
+                    db.commit()
+                    updated_student = db.execute(
+                        "SELECT * FROM students WHERE id = ?", (student["id"],)
+                    ).fetchone()
+                    set_student_session(selected_slug, dict(updated_student))
+                    target_url = (
+                        url_for("school_borrow", school_slug=selected_slug)
+                        if next_view == "borrow"
+                        else url_for("school_board", school_slug=selected_slug)
+                    )
+                    return redirect(target_url)
             else:
-                admission_no = (request.form.get("admission_no") or "").strip()
                 password = request.form.get("password") or ""
-                student_row = conn.execute(
-                    "SELECT id, admission_no, student_name, class_section, password_hash, must_change_password FROM students WHERE school_id = ? AND LOWER(admission_no) = LOWER(?)",
-                    (school["id"], admission_no),
-                ).fetchone()
-
-                if not student_row or not check_password_hash(student_row["password_hash"], password):
-                    error_msg = "Invalid Admission No. or password for this school."
+                if not student or not check_password_hash(student["password_hash"], password):
+                    error_msg = "Invalid school, admission number, or password."
                 else:
-                    name_class = ", ".join(part for part in [student_row["student_name"], student_row["class_section"]] if part)
-                    session["student_school_slug"] = school["slug"]
-                    session["student_admission_no"] = student_row["admission_no"]
-                    session["student_name_class"] = name_class
-                    logged_in_admission = student_row["admission_no"]
-                    logged_in_name_class = name_class
-
-                    if student_row["must_change_password"] == 1:
+                    set_student_session(selected_slug, dict(student))
+                    if student["must_change_password"]:
                         must_change = True
-                        info_msg = "First-time sign in: set your personal password below."
+                        info_msg = "Please set a personal password before continuing."
                     else:
-                        return redirect(f"/s/{school['slug']}")
+                        target_url = (
+                            url_for("school_borrow", school_slug=selected_slug)
+                            if next_view == "borrow"
+                            else url_for("school_board", school_slug=selected_slug)
+                        )
+                        return redirect(target_url)
 
     return render_template(
         "student.html",
         schools=schools,
         selected_slug=selected_slug,
-        error_msg=error_msg,
-        info_msg=info_msg,
+        mode=mode,
+        next_view=next_view,
         must_change=must_change,
         logged_in_admission=logged_in_admission,
-        logged_in_name_class=logged_in_name_class,
         default_student_password=DEFAULT_STUDENT_PASSWORD,
+        error_msg=error_msg,
+        info_msg=info_msg,
     )
 
 
 @app.route("/staff", methods=["GET", "POST"])
-def staff_page():
-    with get_db() as conn:
-        schools = [dict(row) for row in conn.execute("SELECT id, slug, name FROM schools ORDER BY name ASC").fetchall()]
-        selected_slug = (request.values.get("school") or (schools[0]["slug"] if schools else "")).strip().lower()
-        mode = request.values.get("mode", "login")
-        if mode not in ("login", "register"):
-            mode = "login"
-        error_msg = ""
-        info_msg = ""
+def staff_portal():
+    db = get_db()
+    schools = get_all_schools(db)
+    default_slug = schools[0]["slug"] if schools else "greenwood-high"
 
-        if request.method == "POST":
-            action = request.form.get("action", "login")
-            mode = "register" if action == "register" else "login"
-            staff_id = (request.form.get("staff_id") or "").strip()
-            staff_name = (request.form.get("staff_name") or "").strip()
+    selected_slug = (
+        request.form.get("school")
+        or request.args.get("school")
+        or default_slug
+    ).strip().lower()
+    mode = (request.form.get("mode") or request.args.get("mode") or "login").strip().lower()
+    if mode not in ("login", "register"):
+        mode = "login"
+
+    school = get_school_by_slug(selected_slug, db) or get_school_by_slug(default_slug, db)
+    if school:
+        selected_slug = school["slug"]
+
+    error_msg = None
+    info_msg = None
+
+    if request.method == "POST":
+        action = (request.form.get("action") or mode).strip().lower()
+        if not school:
+            error_msg = "Please select a valid school."
+        elif action == "register":
+            mode = "register"
+            staff_id = (request.form.get("staff_id") or "").strip().upper()
+            staff_name = (request.form.get("staff_name") or "").strip() or staff_id
+            reg_code = request.form.get("registration_code") or ""
             password = request.form.get("password") or ""
-            confirm_password = request.form.get("confirm_password") or ""
-            registration_code = (request.form.get("registration_code") or "").strip()
-            school = get_school_by_slug(conn, selected_slug)
+            confirm_pw = request.form.get("confirm_password") or ""
 
-            if not school:
-                error_msg = "Please select a valid school."
-            elif action == "register":
-                if not verify_staff_registration_code(school, registration_code):
-                    error_msg = "Invalid School Staff Passcode. Students cannot register staff accounts."
-                elif not staff_id or len(password) < 6:
-                    error_msg = "Enter a Staff ID and a password (at least 6 characters)."
-                elif password != confirm_password:
-                    error_msg = "Passwords do not match."
-                else:
-                    existing = conn.execute(
-                        "SELECT id FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
-                        (school["id"], staff_id),
-                    ).fetchone()
-                    if existing:
-                        error_msg = "That Staff ID is already registered for this school. Switch to Sign In."
-                    else:
-                        conn.execute(
-                            "INSERT INTO staff_users (school_id, staff_id, name, password_hash) VALUES (?, ?, ?, ?)",
-                            (school["id"], staff_id, staff_name, generate_password_hash(password)),
-                        )
-                        conn.commit()
-                        session.pop("student_school_slug", None)
-                        session.pop("student_admission_no", None)
-                        session.pop("student_name_class", None)
-                        session["admin_school_slug"] = school["slug"]
-                        session["admin_staff_id"] = staff_id
-                        return redirect(f"/s/{school['slug']}")
+            if not staff_id:
+                error_msg = "Staff ID is required."
+            elif not verify_staff_registration_code(school, reg_code):
+                error_msg = "Invalid school staff passcode."
+            elif len(password) < 6:
+                error_msg = "Password must be at least 6 characters."
+            elif password != confirm_pw:
+                error_msg = "Passwords do not match."
             else:
-                if not staff_id or not password:
-                    error_msg = "Enter your Staff ID and password."
+                existing = db.execute(
+                    "SELECT id FROM staff_accounts WHERE school_id = ? AND UPPER(staff_id) = ?",
+                    (school["id"], staff_id),
+                ).fetchone()
+                if existing:
+                    error_msg = f"Staff ID '{staff_id}' is already registered for {school['name']}."
                 else:
-                    staff_row = conn.execute(
-                        "SELECT staff_id, password_hash FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
-                        (school["id"], staff_id),
-                    ).fetchone()
-                    if staff_row and check_password_hash(staff_row["password_hash"], password):
-                        session.pop("student_school_slug", None)
-                        session.pop("student_admission_no", None)
-                        session.pop("student_name_class", None)
-                        session["admin_school_slug"] = school["slug"]
-                        session["admin_staff_id"] = staff_row["staff_id"]
-                        return redirect(f"/s/{school['slug']}")
-                    else:
-                        error_msg = "Wrong Staff ID or password for this school."
+                    db.execute(
+                        """
+                        INSERT INTO staff_accounts (school_id, staff_id, full_name, password_hash, created_at)
+                        VALUES (?, ?, ?, ?, ?)
+                        """,
+                        (
+                            school["id"],
+                            staff_id,
+                            staff_name,
+                            generate_password_hash(password),
+                            datetime.utcnow().isoformat(),
+                        ),
+                    )
+                    db.commit()
+                    set_school_admin(selected_slug, staff_id)
+                    return redirect(url_for("school_board", school_slug=selected_slug))
+        else:
+            mode = "login"
+            staff_id = (request.form.get("staff_id") or "").strip().upper()
+            password = request.form.get("password") or ""
+
+            staff_acc = db.execute(
+                "SELECT * FROM staff_accounts WHERE school_id = ? AND UPPER(staff_id) = ?",
+                (school["id"], staff_id),
+            ).fetchone()
+
+            if staff_acc and check_password_hash(staff_acc["password_hash"], password):
+                set_school_admin(selected_slug, staff_acc["staff_id"])
+                return redirect(url_for("school_board", school_slug=selected_slug))
+            elif verify_staff_registration_code(school, password) and staff_id:
+                set_school_admin(selected_slug, staff_id)
+                return redirect(url_for("school_board", school_slug=selected_slug))
+            else:
+                error_msg = "Invalid staff ID or password for this school."
 
     return render_template(
         "staff.html",
@@ -431,350 +779,464 @@ def staff_page():
     )
 
 
-@app.route("/school-admin", methods=["GET", "POST"])
-def school_admin_page():
-    """School/teachers create student accounts with the shared default password."""
-    with get_db() as conn:
-        schools = [dict(row) for row in conn.execute("SELECT id, slug, name FROM schools ORDER BY name ASC").fetchall()]
-        selected_slug = (request.values.get("school") or session.get("admin_school_slug") or (schools[0]["slug"] if schools else "")).strip().lower()
-        error_msg = ""
-        info_msg = ""
-        students_list = []
-
-        school = get_school_by_slug(conn, selected_slug)
-        authorized = is_school_admin(selected_slug)
-
-        if request.method == "POST":
-            post_type = request.form.get("post_type", "create_student")
-            if post_type == "staff_auth":
-                staff_id = (request.form.get("staff_id") or "").strip()
-                password = request.form.get("password") or ""
-                if not school:
-                    error_msg = "Please select a valid school."
-                else:
-                    staff_row = conn.execute(
-                        "SELECT staff_id, password_hash FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
-                        (school["id"], staff_id),
-                    ).fetchone()
-                    if staff_row and check_password_hash(staff_row["password_hash"], password):
-                        session["admin_school_slug"] = school["slug"]
-                        session["admin_staff_id"] = staff_row["staff_id"]
-                        authorized = True
-                        info_msg = f"Signed in as staff ({staff_row['staff_id']}) for {school['name']}."
-                    else:
-                        error_msg = "Invalid Staff ID or password for this school."
-            elif post_type == "create_student":
-                if not school or not authorized:
-                    error_msg = "Staff sign-in for this school is required before creating student accounts."
-                else:
-                    admission_no = (request.form.get("admission_no") or "").strip()
-                    student_name = (request.form.get("student_name") or "").strip()
-                    class_section = (request.form.get("class_section") or "").strip()
-                    custom_pass = (request.form.get("initial_password") or "").strip()
-                    initial_pass = custom_pass if len(custom_pass) >= 6 else DEFAULT_STUDENT_PASSWORD
-
-                    if not admission_no:
-                        error_msg = "Admission No. is required."
-                    else:
-                        existing = conn.execute(
-                            "SELECT id FROM students WHERE school_id = ? AND LOWER(admission_no) = LOWER(?)",
-                            (school["id"], admission_no),
-                        ).fetchone()
-                        if existing:
-                            error_msg = f"Student with Admission No. '{admission_no}' already exists for {school['name']}."
-                        else:
-                            conn.execute(
-                                """
-                                INSERT INTO students (school_id, admission_no, student_name, class_section, password_hash, must_change_password)
-                                VALUES (?, ?, ?, ?, ?, 1)
-                                """,
-                                (school["id"], admission_no, student_name, class_section, generate_password_hash(initial_pass)),
-                            )
-                            conn.commit()
-                            info_msg = f"Created student account for {admission_no} using default password '{initial_pass}'."
-
-        if school and authorized:
-            rows = conn.execute(
-                "SELECT admission_no, student_name, class_section, must_change_password FROM students WHERE school_id = ? ORDER BY id DESC",
-                (school["id"],),
-            ).fetchall()
-            students_list = [dict(r) for r in rows]
+@app.route("/school-admin")
+def school_admin():
+    db = get_db()
+    schools = get_all_schools(db)
+    slug = (request.args.get("school") or (schools[0]["slug"] if schools else "greenwood-high")).strip().lower()
+    school = get_school_by_slug(slug, db)
+    students = []
+    if school and is_school_admin(school["slug"]):
+        rows = db.execute(
+            """
+            SELECT id, admission_no, full_name, class_section, must_change_password
+            FROM students
+            WHERE school_id = ?
+            ORDER BY admission_no ASC
+            """,
+            (school["id"],),
+        ).fetchall()
+        students = [dict(r) for r in rows]
 
     return render_template(
         "school_admin.html",
         schools=schools,
-        selected_slug=selected_slug,
-        authorized=authorized,
-        error_msg=error_msg,
-        info_msg=info_msg,
-        students=students_list,
-        default_student_password=DEFAULT_STUDENT_PASSWORD,
-        active_staff_id=session.get("admin_staff_id", ""),
+        school=school,
+        is_admin=bool(school and is_school_admin(school["slug"])),
+        students=students,
     )
 
 
-@app.route("/s/<school_slug>")
-def school_portal(school_slug):
-    with get_db() as conn:
-        schools = conn.execute(
-            "SELECT slug, name FROM schools ORDER BY name ASC"
-        ).fetchall()
-        school = get_school_by_slug(conn, school_slug)
-    if not school:
-        return render_template(
-            "index.html",
-            selector_mode=False,
-            schools=[dict(row) for row in schools],
-            recent_found=[],
-            stats={"found": 0, "lost": 0, "returned": 0},
-            school=None,
-            school_not_found=True,
-        ), 404
-    return render_template(
-        "index.html",
-        selector_mode=False,
-        schools=[dict(row) for row in schools],
-        recent_found=[],
-        stats={"found": 0, "lost": 0, "returned": 0},
-        school=dict(school),
-        school_not_found=False,
+@app.route("/api/auth/status")
+def api_auth_status():
+    slug = (request.args.get("school") or "").strip().lower()
+    school = get_school_by_slug(slug) if slug else None
+    valid_slug = school["slug"] if school else slug
+
+    staff_ids = session.get("staff_ids") if isinstance(session.get("staff_ids"), dict) else {}
+    stu = get_student_session(valid_slug) if valid_slug else None
+
+    stu_adm = stu["admission_no"] if stu else ""
+    stu_name_class = (
+        f"{stu['full_name']}, {stu['class_section']}"
+        if stu and stu.get("full_name") and stu.get("class_section")
+        else (stu["full_name"] if stu else "")
     )
 
-
-@app.route("/api/staff/register", methods=["POST"])
-def register_staff_api():
-    data = request.get_json() or {}
-    school_slug = (data.get("school") or "").strip().lower()
-    staff_id = (data.get("staff_id") or "").strip()
-    name = (data.get("name") or "").strip()
-    password = data.get("password") or ""
-    registration_code = (data.get("registration_code") or "").strip()
-
-    if not staff_id or len(password) < 6:
-        return jsonify({"error": "Staff ID and password (min 6 characters) are required."}), 400
-
-    with get_db() as conn:
-        school = get_school_by_slug(conn, school_slug)
-        if not school:
-            return jsonify({"error": "School not found."}), 404
-
-        if not verify_staff_registration_code(school, registration_code):
-            return jsonify({"error": "Invalid School Staff Passcode."}), 403
-
-        existing = conn.execute(
-            "SELECT id FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
-            (school["id"], staff_id),
-        ).fetchone()
-        if existing:
-            return jsonify({"error": "That Staff ID is already registered for this school."}), 409
-
-        conn.execute(
-            "INSERT INTO staff_users (school_id, staff_id, name, password_hash) VALUES (?, ?, ?, ?)",
-            (school["id"], staff_id, name, generate_password_hash(password)),
-        )
-        conn.commit()
-
-    session["admin_school_slug"] = school["slug"]
-    session["admin_staff_id"] = staff_id
-    return jsonify({"ok": True, "school": school["slug"], "staff_id": staff_id}), 201
-
-
-@app.route("/api/auth/status", methods=["GET"])
-def auth_status():
-    school_slug = (request.args.get("school") or "").strip().lower()
-    student_match = session.get("student_school_slug") == school_slug
-    return jsonify({
-        "is_admin": is_school_admin(school_slug),
-        "staff_id": session.get("admin_staff_id") if is_school_admin(school_slug) else "",
-        "student_admission_no": session.get("student_admission_no") if student_match else "",
-        "student_name_class": session.get("student_name_class") if student_match else "",
-    })
-
-
-@app.route("/api/login", methods=["POST"])
-def login():
-    data = request.get_json() or {}
-    school_slug = (data.get("school") or "").strip().lower()
-    staff_id = (data.get("staff_id") or "").strip()
-    password = data.get("password") or ""
-
-    with get_db() as conn:
-        school = get_school_by_slug(conn, school_slug)
-        if not school:
-            return jsonify({"error": "School not found"}), 404
-
-        if not staff_id:
-            return jsonify({"error": "Staff ID is required"}), 400
-
-        staff_row = conn.execute(
-            "SELECT staff_id, password_hash FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
-            (school["id"], staff_id),
-        ).fetchone()
-
-    if staff_row and check_password_hash(staff_row["password_hash"], password):
-        session["admin_school_slug"] = school["slug"]
-        session["admin_staff_id"] = staff_row["staff_id"]
-        return jsonify({"ok": True, "school": school["slug"], "staff_id": staff_row["staff_id"]})
-
-    return jsonify({"error": "Staff ID not registered for this school or password is incorrect."}), 401
+    return jsonify(
+        {
+            "school": valid_slug,
+            "is_admin": is_school_admin(valid_slug) if valid_slug else False,
+            "staff_id": staff_ids.get(valid_slug, ""),
+            "admin_schools": get_admin_schools(),
+            "student_admission_no": stu_adm,
+            "student_name_class": stu_name_class,
+        }
+    )
 
 
 @app.route("/api/logout", methods=["POST"])
-def logout():
+def api_logout():
     data = request.get_json(silent=True) or {}
-    requested_slug = (data.get("school") or "").strip().lower()
-    if not requested_slug or session.get("admin_school_slug") == requested_slug:
-        session.pop("admin_school_slug", None)
-        session.pop("admin_staff_id", None)
-    if not requested_slug or session.get("student_school_slug") == requested_slug:
-        session.pop("student_school_slug", None)
-        session.pop("student_admission_no", None)
-        session.pop("student_name_class", None)
+    slug = (data.get("school") or request.args.get("school") or "").strip().lower()
+    if slug:
+        clear_school_admin(slug)
+        clear_student_session(slug)
+    else:
+        session.pop("admin_schools", None)
+        session.pop("staff_ids", None)
+        session.pop("students", None)
     return jsonify({"ok": True})
 
 
-@app.route("/api/items", methods=["GET"])
-def get_items():
-    school_slug = (request.args.get("school") or "").strip().lower()
-    with get_db() as conn:
-        school = get_school_by_slug(conn, school_slug)
+@app.route("/api/items", methods=["GET", "POST"])
+def api_items():
+    db = get_db()
+    if request.method == "GET":
+        slug = (request.args.get("school") or "").strip().lower()
+        school = get_school_by_slug(slug, db)
         if not school:
-            return jsonify({"error": "School not found"}), 404
+            return jsonify([])
 
-        rows = conn.execute(
-            "SELECT * FROM items WHERE school_id = ? ORDER BY id DESC",
+        rows = db.execute(
+            """
+            SELECT id, status, title, category, location, description, contact, image_url, date_label AS date
+            FROM items
+            WHERE school_id = ?
+            ORDER BY id DESC
+            """,
             (school["id"],),
         ).fetchall()
-    return jsonify([dict(row) for row in rows])
+        return jsonify([dict(r) for r in rows])
 
+    # POST
+    slug = (request.form.get("school") or request.args.get("school") or "").strip().lower()
+    school = get_school_by_slug(slug, db)
+    if not school:
+        return jsonify({"error": "School not found."}), 404
 
-@app.route("/api/items", methods=["POST"])
-def add_item():
-    if request.content_type and "multipart/form-data" in request.content_type:
-        form = request.form
-        school_slug = (form.get("school") or "").strip().lower()
-        requested_status = form.get("status", "lost")
-        title = form.get("title", "").strip()
-        category = form.get("category", "Other").strip() or "Other"
-        location = form.get("location", "").strip()
-        description = form.get("description", "").strip()
-        contact = form.get("contact", "").strip()
-        date_val = form.get("date") or datetime.now().strftime("%Y-%m-%d")
-        photo = request.files.get("photo")
-    else:
-        data = request.get_json() or {}
-        school_slug = (data.get("school") or "").strip().lower()
-        requested_status = data.get("status", "lost")
-        title = data.get("title", "").strip()
-        category = data.get("category", "Other").strip() or "Other"
-        location = data.get("location", "").strip()
-        description = data.get("description", "").strip()
-        contact = data.get("contact", "").strip()
-        date_val = data.get("date") or datetime.now().strftime("%Y-%m-%d")
-        photo = None
+    staff_mode = is_school_admin(school["slug"])
+    status = (request.form.get("status") or ("found" if staff_mode else "lost")).strip().lower()
+    if not staff_mode:
+        status = "lost"
+    elif status not in ("found", "lost"):
+        status = "found"
 
-    with get_db() as conn:
-        school = get_school_by_slug(conn, school_slug)
-        if not school:
-            return jsonify({"error": "School not found"}), 404
+    title = (request.form.get("title") or "").strip()
+    category = (request.form.get("category") or "Other").strip()
+    location = (request.form.get("location") or "").strip()
+    description = (request.form.get("description") or "").strip()
+    contact = (request.form.get("contact") or "").strip()
 
-        if not title or not location or not description:
-            return jsonify({"error": "Missing required fields"}), 400
+    if not title or not location or not description or not contact:
+        return jsonify({"error": "All required fields must be filled."}), 400
 
-        is_admin = is_school_admin(school["slug"])
+    image_url = None
+    photo = request.files.get("photo")
+    if staff_mode and status == "found" and photo and photo.filename:
+        try:
+            image_url = save_uploaded_photo(photo)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
 
-        if not is_admin:
-            status = "lost"
-            image_url = None
-            if not contact:
-                adm = session.get("student_admission_no") if session.get("student_school_slug") == school["slug"] else ""
-                info = session.get("student_name_class") if session.get("student_school_slug") == school["slug"] else ""
-                combined = " | ".join(part for part in [adm, info] if part)
-                contact = combined or "Admission No. not provided"
-        else:
-            status = requested_status if requested_status in ("found", "lost") else "found"
-            if not contact:
-                staff_id = session.get("admin_staff_id") or "Front Office Desk"
-                contact = f"Front Office ({staff_id})"
-            image_url = None
-            if status == "found" and photo and photo.filename:
-                if not allowed_file(photo.filename):
-                    return jsonify({"error": "Invalid image type. Use PNG, JPG, WEBP, or GIF."}), 400
-                ext = secure_filename(photo.filename).rsplit(".", 1)[1].lower()
-                school_upload_dir = os.path.join(UPLOAD_FOLDER, school["slug"])
-                os.makedirs(school_upload_dir, exist_ok=True)
-                unique_name = f"{uuid.uuid4().hex}.{ext}"
-                photo.save(os.path.join(school_upload_dir, unique_name))
-                image_url = f"/static/uploads/{school['slug']}/{unique_name}"
+    now = datetime.utcnow()
+    date_label = now.strftime("%b %d")
 
-        cursor = conn.execute(
-            """
-            INSERT INTO items (school_id, status, title, category, location, date, description, contact, image_url)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (school["id"], status, title, category, location, date_val, description, contact, image_url),
-        )
-        conn.commit()
-        row = conn.execute("SELECT * FROM items WHERE id = ?", (cursor.lastrowid,)).fetchone()
+    cur = db.execute(
+        """
+        INSERT INTO items
+        (school_id, status, title, category, location, description, contact, image_url, date_label, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            school["id"],
+            status,
+            title,
+            category,
+            location,
+            description,
+            contact,
+            image_url,
+            date_label,
+            now.isoformat(),
+        ),
+    )
+    db.commit()
 
-    return jsonify(dict(row)), 201
+    created = db.execute(
+        """
+        SELECT id, status, title, category, location, description, contact, image_url, date_label AS date
+        FROM items WHERE id = ?
+        """,
+        (cur.lastrowid,),
+    ).fetchone()
+    return jsonify(dict(created)), 201
 
 
 @app.route("/api/items/<int:item_id>/claim", methods=["POST"])
-def claim_item(item_id):
+def api_claim_item(item_id):
+    db = get_db()
     data = request.get_json(silent=True) or {}
-    school_slug = (data.get("school") or request.args.get("school") or "").strip().lower()
+    slug = (data.get("school") or request.args.get("school") or "").strip().lower()
 
-    with get_db() as conn:
-        school = get_school_by_slug(conn, school_slug)
-        if not school:
-            return jsonify({"error": "School not found"}), 404
+    row = db.execute(
+        """
+        SELECT i.id, s.slug AS school_slug
+        FROM items i
+        JOIN schools s ON s.id = i.school_id
+        WHERE i.id = ?
+        """,
+        (item_id,),
+    ).fetchone()
+    if not row:
+        return jsonify({"error": "Item not found."}), 404
 
-        if not is_school_admin(school["slug"]):
-            return jsonify({"error": "Only staff for this school can mark items as returned"}), 403
+    target_slug = slug or row["school_slug"]
+    if not is_school_admin(target_slug):
+        return jsonify({"error": "Staff login required to mark item returned."}), 403
 
-        cursor = conn.execute(
-            "UPDATE items SET status = ? WHERE id = ? AND school_id = ?",
-            ("claimed", item_id, school["id"]),
-        )
-        conn.commit()
-        if cursor.rowcount == 0:
-            return jsonify({"error": "Item not found"}), 404
-        row = conn.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
-    return jsonify(dict(row))
+    db.execute("UPDATE items SET status = 'claimed' WHERE id = ?", (item_id,))
+    db.commit()
+    return jsonify({"ok": True, "id": item_id, "status": "claimed"})
 
 
 @app.route("/api/items/<int:item_id>", methods=["DELETE"])
-def delete_item(item_id):
-    data = request.get_json(silent=True) or {}
-    school_slug = (data.get("school") or request.args.get("school") or "").strip().lower()
+def api_delete_item(item_id):
+    db = get_db()
+    slug = (request.args.get("school") or "").strip().lower()
 
-    with get_db() as conn:
-        school = get_school_by_slug(conn, school_slug)
-        if not school:
-            return jsonify({"error": "School not found"}), 404
+    row = db.execute(
+        """
+        SELECT i.id, i.image_url, s.slug AS school_slug
+        FROM items i
+        JOIN schools s ON s.id = i.school_id
+        WHERE i.id = ?
+        """,
+        (item_id,),
+    ).fetchone()
+    if not row:
+        return jsonify({"error": "Item not found."}), 404
 
-        if not is_school_admin(school["slug"]):
-            return jsonify({"error": "Staff login for this school required"}), 403
+    target_slug = slug or row["school_slug"]
+    if not is_school_admin(target_slug):
+        return jsonify({"error": "Staff login required to delete item."}), 403
 
-        row = conn.execute(
-            "SELECT image_url FROM items WHERE id = ? AND school_id = ?",
-            (item_id, school["id"]),
-        ).fetchone()
-        if not row:
-            return jsonify({"error": "Item not found"}), 404
-
-        if row["image_url"] and row["image_url"].startswith("/static/uploads/"):
-            file_path = os.path.join(app.root_path, row["image_url"].lstrip("/"))
-            if os.path.exists(file_path):
+    if row["image_url"] and row["image_url"].startswith("/uploads/"):
+        file_path = os.path.join(UPLOAD_FOLDER, os.path.basename(row["image_url"]))
+        if os.path.isfile(file_path):
+            try:
                 os.remove(file_path)
+            except OSError:
+                pass
 
-        conn.execute("DELETE FROM items WHERE id = ? AND school_id = ?", (item_id, school["id"]))
-        conn.commit()
-    return jsonify({"deleted": item_id})
+    db.execute("DELETE FROM items WHERE id = ?", (item_id,))
+    db.commit()
+    return jsonify({"ok": True, "id": item_id})
+
+
+@app.route("/api/borrow", methods=["GET", "POST"])
+def api_borrow():
+    db = get_db()
+    if request.method == "GET":
+        slug = (request.args.get("school") or "").strip().lower()
+        school = get_school_by_slug(slug, db)
+        if not school:
+            return jsonify([])
+
+        rows = db.execute(
+            """
+            SELECT
+                id,
+                post_type,
+                status,
+                title,
+                category,
+                duration,
+                condition,
+                description,
+                owner_admission_no,
+                owner_info,
+                claimed_by,
+                image_url,
+                date_label AS date
+            FROM borrow_items
+            WHERE school_id = ?
+            ORDER BY id DESC
+            """,
+            (school["id"],),
+        ).fetchall()
+        return jsonify([dict(r) for r in rows])
+
+    # POST
+    slug = (request.form.get("school") or request.args.get("school") or "").strip().lower()
+    school = get_school_by_slug(slug, db)
+    if not school:
+        return jsonify({"error": "School not found."}), 404
+
+    stu_sess = get_student_session(school["slug"])
+    admin_mode = is_school_admin(school["slug"])
+    if not stu_sess and not admin_mode:
+        return jsonify({"error": "Please sign in as a student or staff member to post."}), 401
+
+    post_type = (request.form.get("post_type") or "giveaway").strip().lower()
+    if post_type not in ("giveaway", "lend", "request"):
+        post_type = "giveaway"
+
+    title = (request.form.get("title") or "").strip()
+    category = (request.form.get("category") or "Other").strip()
+    duration = (request.form.get("duration") or ("Keep Forever" if post_type == "giveaway" else "2 Weeks")).strip()
+    condition = (request.form.get("condition") or "Good").strip()
+    description = (request.form.get("description") or "").strip()
+
+    default_owner = (
+        f"{stu_sess['admission_no']} | {stu_sess['full_name']}, {stu_sess['class_section']}"
+        if stu_sess
+        else f"{school['name']} Staff"
+    )
+    owner_info = (request.form.get("owner_info") or "").strip() or default_owner
+    owner_adm = stu_sess["admission_no"] if stu_sess else ""
+
+    if not title or not description:
+        return jsonify({"error": "Title and details are required."}), 400
+
+    image_url = None
+    photo = request.files.get("photo")
+    if photo and photo.filename:
+        try:
+            image_url = save_uploaded_photo(photo)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    now = datetime.utcnow()
+    date_label = now.strftime("%b %d")
+
+    cur = db.execute(
+        """
+        INSERT INTO borrow_items
+        (school_id, post_type, status, title, category, duration, condition, description,
+         owner_admission_no, owner_info, claimed_by, image_url, date_label, created_at)
+        VALUES (?, ?, 'available', ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?)
+        """,
+        (
+            school["id"],
+            post_type,
+            title,
+            category,
+            duration,
+            condition,
+            description,
+            owner_adm,
+            owner_info,
+            image_url,
+            date_label,
+            now.isoformat(),
+        ),
+    )
+    db.commit()
+
+    created = db.execute(
+        """
+        SELECT
+            id, post_type, status, title, category, duration, condition, description,
+            owner_admission_no, owner_info, claimed_by, image_url, date_label AS date
+        FROM borrow_items WHERE id = ?
+        """,
+        (cur.lastrowid,),
+    ).fetchone()
+    return jsonify(dict(created)), 201
+
+
+@app.route("/api/borrow/<int:item_id>/action", methods=["POST"])
+def api_borrow_action(item_id):
+    db = get_db()
+    data = request.get_json(silent=True) or {}
+    slug = (data.get("school") or request.args.get("school") or "").strip().lower()
+    action = (data.get("action") or "claim").strip().lower()
+
+    row = db.execute(
+        """
+        SELECT b.*, s.slug AS school_slug
+        FROM borrow_items b
+        JOIN schools s ON s.id = b.school_id
+        WHERE b.id = ?
+        """,
+        (item_id,),
+    ).fetchone()
+    if not row:
+        return jsonify({"error": "Listing not found."}), 404
+
+    target_slug = slug or row["school_slug"]
+    stu_sess = get_student_session(target_slug)
+    admin_mode = is_school_admin(target_slug)
+
+    if not stu_sess and not admin_mode:
+        return jsonify({"error": "Please sign in first."}), 401
+
+    actor_label = (
+        f"{stu_sess['admission_no']} | {stu_sess['full_name']}, {stu_sess['class_section']}"
+        if stu_sess
+        else "School Staff"
+    )
+
+    if action == "return":
+        is_owner = bool(stu_sess) and stu_sess["admission_no"].lower() == (row["owner_admission_no"] or "").lower()
+        if not (is_owner or admin_mode):
+            return jsonify({"error": "Only the poster or staff can mark this returned."}), 403
+        db.execute(
+            "UPDATE borrow_items SET status = 'available', claimed_by = '' WHERE id = ?",
+            (item_id,),
+        )
+        db.commit()
+        return jsonify({"ok": True, "status": "available"})
+
+    # claim / borrow / offer
+    if row["status"] != "available":
+        return jsonify({"error": "This item is no longer open."}), 400
+
+    next_status = "borrowed" if row["post_type"] == "lend" else "claimed"
+    db.execute(
+        "UPDATE borrow_items SET status = ?, claimed_by = ? WHERE id = ?",
+        (next_status, actor_label, item_id),
+    )
+    db.commit()
+    return jsonify({"ok": True, "status": next_status, "claimed_by": actor_label})
+
+
+@app.route("/api/borrow/<int:item_id>", methods=["DELETE"])
+def api_delete_borrow(item_id):
+    db = get_db()
+    slug = (request.args.get("school") or "").strip().lower()
+
+    row = db.execute(
+        """
+        SELECT b.id, b.owner_admission_no, b.image_url, s.slug AS school_slug
+        FROM borrow_items b
+        JOIN schools s ON s.id = b.school_id
+        WHERE b.id = ?
+        """,
+        (item_id,),
+    ).fetchone()
+    if not row:
+        return jsonify({"error": "Listing not found."}), 404
+
+    target_slug = slug or row["school_slug"]
+    stu_sess = get_student_session(target_slug)
+    admin_mode = is_school_admin(target_slug)
+    is_owner = bool(stu_sess) and stu_sess["admission_no"].lower() == (row["owner_admission_no"] or "").lower()
+
+    if not (is_owner or admin_mode):
+        return jsonify({"error": "Not allowed to delete this listing."}), 403
+
+    if row["image_url"] and row["image_url"].startswith("/uploads/"):
+        file_path = os.path.join(UPLOAD_FOLDER, os.path.basename(row["image_url"]))
+        if os.path.isfile(file_path):
+            try:
+                os.remove(file_path)
+            except OSError:
+                pass
+
+    db.execute("DELETE FROM borrow_items WHERE id = ?", (item_id,))
+    db.commit()
+    return jsonify({"ok": True, "id": item_id})
+
+
+@app.cli.command("add-school")
+def add_school_cli():
+    """Usage: flask add-school <slug> "<School Name>" [passcode]"""
+    import sys
+
+    args = sys.argv[2:]
+    if len(args) < 2:
+        print('Usage: flask add-school <slug> "<School Name>" [passcode]')
+        return
+    slug = slugify_school(args[0])
+    name = args[1].strip()
+    passcode = args[2].strip() if len(args) >= 3 else DEFAULT_ADMIN_PASSWORD
+
+    init_db()
+    conn = sqlite3.connect(DB_PATH)
+    existing = conn.execute("SELECT id FROM schools WHERE slug = ?", (slug,)).fetchone()
+    if existing:
+        conn.execute(
+            "UPDATE schools SET name = ?, admin_password_hash = ? WHERE slug = ?",
+            (name, generate_password_hash(passcode), slug),
+        )
+        print(f"Updated school '{name}' ({slug}).")
+    else:
+        conn.execute(
+            """
+            INSERT INTO schools (slug, name, admin_password_hash, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (slug, name, generate_password_hash(passcode), datetime.utcnow().isoformat()),
+        )
+        print(f"Added school '{name}' ({slug}).")
+    conn.commit()
+    conn.close()
 
 
 init_db()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=True)
