@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if school %}{{ school.name }} - BACKTRACK{% else %}BACKTRACK{% endif %}</title>
+    <title>{% if school %}{{ school.name }} - BACKTRACK{% else %}BACKTRACK - School Lost &amp; Found &amp; Borrow{% endif %}</title>
     <link rel="manifest" href="/static/manifest.json">
     <meta name="theme-color" content="#0F2547">
     <meta name="mobile-web-app-capable" content="yes">
@@ -26,8 +26,6 @@
             --butter-soft: #FAF3D2;
             --text-navy: #0F2547;
             --text-muted: #475569;
-            --border-navy: #0F2547;
-            --border-blue: #93C5FD;
             --found-bg: #DCFCE7;
             --found-text: #166534;
             --lost-bg: #FEE2E2;
@@ -166,91 +164,181 @@
             font-size: 0.85rem;
             font-weight: 700;
             letter-spacing: 0.02em;
-            transition: all 0.12s ease;
             text-decoration: none;
+            display: inline-block;
         }
 
-        .btn-staff:hover {
-            background-color: rgba(255, 255, 255, 0.12);
-            border-color: var(--butter-yellow);
-            color: var(--butter-yellow);
-        }
-
-        .btn-staff.logged-in {
-            background-color: var(--butter-soft);
-            border-color: var(--butter-yellow);
+        .btn-staff:hover, .btn-staff.logged-in {
+            background-color: var(--butter-yellow);
             color: var(--navy-deep);
+            border-color: var(--butter-yellow);
+        }
+
+        .btn-navy-outline {
+            background-color: var(--card-white);
+            color: var(--navy-deep);
+            border: 2px solid var(--navy-deep);
+            padding: 0.58rem 1.05rem;
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-navy-outline:hover {
+            background-color: var(--bg-baby-light);
+        }
+
+        .btn-yellow-solid {
+            background-color: var(--navy-deep);
+            color: var(--butter-yellow);
+            border: 2px solid var(--navy-deep);
+            padding: 0.62rem 1.2rem;
+            font-size: 0.86rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 3px 3px 0 var(--navy-deep);
+        }
+
+        .btn-yellow-solid:hover {
+            background-color: var(--navy-hover);
         }
 
         main {
             max-width: 1120px;
             margin: 0 auto;
-            padding: 2.25rem 1.5rem 3.5rem;
+            padding: 2rem 1.5rem 3.5rem;
         }
 
-        .home-hero {
+        .window-choice-grid {
             display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 1.75rem;
-            align-items: stretch;
-            margin-bottom: 2.25rem;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
         }
 
-        @media (max-width: 860px) {
-            .home-hero {
+        @media (max-width: 820px) {
+            .window-choice-grid {
                 grid-template-columns: 1fr;
             }
         }
 
-        .hero-copy-box {
+        .window-card {
             background: var(--card-white);
             border: 2px solid var(--navy-deep);
+            border-top: 8px solid var(--navy-deep);
             box-shadow: 6px 6px 0 var(--navy-deep);
-            padding: 2.2rem 2rem;
+            padding: 1.75rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            gap: 1.25rem;
         }
 
-        .hero-kicker {
+        .window-card.borrow-theme {
+            border-top-color: var(--butter-yellow);
+            background: var(--butter-soft);
+        }
+
+        .window-tag {
             display: inline-block;
-            align-self: flex-start;
-            background: var(--butter-yellow);
-            color: var(--navy-deep);
-            border: 1.5px solid var(--navy-deep);
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             font-weight: 800;
-            letter-spacing: 0.06em;
             text-transform: uppercase;
-            padding: 0.28rem 0.75rem;
-            margin-bottom: 1.1rem;
+            letter-spacing: 0.05em;
+            background: var(--navy-deep);
+            color: var(--butter-yellow);
+            padding: 0.22rem 0.6rem;
+            margin-bottom: 0.65rem;
         }
 
-        .hero-copy-box h1 {
+        .window-card h1, .window-card h2 {
             font-family: var(--font-display);
-            font-size: 2.35rem;
+            font-size: 1.85rem;
             font-weight: 700;
             color: var(--navy-deep);
-            line-height: 1.15;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.45rem;
         }
 
-        .hero-subtext {
-            font-size: 0.98rem;
+        .window-card p {
             color: var(--text-muted);
-            margin-bottom: 1.65rem;
-            max-width: 48ch;
+            font-size: 0.94rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .window-bullets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-navy);
+        }
+
+        .window-bullets li::before {
+            content: "▪ ";
+            color: var(--navy-deep);
+        }
+
+        .window-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            align-items: center;
+        }
+
+        .home-secondary {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2.25rem;
+        }
+
+        @media (max-width: 820px) {
+            .home-secondary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stats-panel {
+            background: var(--card-white);
+            border: 2px solid var(--navy-deep);
+            box-shadow: 4px 4px 0 var(--navy-deep);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .stats-panel h3 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--navy-deep);
         }
 
         .stats-bar {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             border: 2px solid var(--navy-deep);
             background: var(--bg-baby-light);
         }
 
+        @media (max-width: 560px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         .stat-cell {
-            padding: 0.85rem 1rem;
+            padding: 0.8rem 0.85rem;
             border-right: 2px solid var(--navy-deep);
         }
 
@@ -261,14 +349,14 @@
         .stat-num {
             display: block;
             font-family: var(--font-display);
-            font-size: 1.7rem;
+            font-size: 1.6rem;
             font-weight: 700;
             color: var(--navy-deep);
             line-height: 1.1;
         }
 
         .stat-label {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -276,98 +364,66 @@
         }
 
         .access-panel {
-            background: var(--navy-deep);
-            color: #FFFFFF;
+            background: var(--card-white);
             border: 2px solid var(--navy-deep);
-            box-shadow: 6px 6px 0 var(--butter-yellow);
-            padding: 2rem 1.75rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+            box-shadow: 4px 4px 0 var(--navy-deep);
+            padding: 1.5rem;
         }
 
-        .access-panel-title {
-            font-size: 0.8rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--butter-yellow);
-            margin-bottom: 0.35rem;
-        }
-
-        .access-panel h2 {
+        .access-panel h3 {
             font-family: var(--font-display);
-            font-size: 1.6rem;
+            font-size: 1.35rem;
             font-weight: 700;
-            margin-bottom: 1.25rem;
+            margin-bottom: 0.9rem;
+            color: var(--navy-deep);
         }
 
         .role-tiles {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+        }
+
+        @media (max-width: 520px) {
+            .role-tiles {
+                grid-template-columns: 1fr;
+            }
         }
 
         .role-tile {
-            background: var(--card-white);
-            border: 2px solid var(--butter-yellow);
-            padding: 1.15rem 1.25rem;
+            background: var(--bg-baby-light);
+            border: 2px solid var(--navy-deep);
+            padding: 0.95rem 1rem;
             text-decoration: none;
             color: var(--navy-deep);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-            transition: transform 0.12s ease, background 0.12s ease;
+            gap: 0.75rem;
+            transition: background 0.12s ease;
         }
 
         .role-tile:hover {
             background: var(--butter-soft);
-            transform: translateX(4px);
-        }
-
-        .role-tile-left {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .role-icon-box {
-            width: 48px;
-            height: 48px;
-            background: var(--bg-baby-blue);
-            border: 2px solid var(--navy-deep);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
         }
 
         .role-tile-label {
             display: block;
-            font-size: 1.05rem;
+            font-size: 0.98rem;
             font-weight: 800;
             color: var(--navy-deep);
         }
 
         .role-tile-sub {
             display: block;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
         }
 
         .role-arrow {
             font-weight: 800;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             color: var(--navy-deep);
-        }
-
-        .access-note {
-            margin-top: 1.15rem;
-            padding-top: 0.9rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            font-size: 0.82rem;
-            color: #CBD5E1;
         }
 
         .section-block {
@@ -397,52 +453,9 @@
             color: var(--text-muted);
         }
 
-        .steps-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.25rem;
-        }
-
-        @media (max-width: 760px) {
-            .steps-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .step-card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            padding: 1.25rem;
-            box-shadow: 4px 4px 0 var(--navy-deep);
-        }
-
-        .step-num {
-            display: inline-block;
-            background: var(--butter-yellow);
-            border: 1.5px solid var(--navy-deep);
-            color: var(--navy-deep);
-            font-weight: 800;
-            font-size: 0.78rem;
-            padding: 0.15rem 0.55rem;
-            margin-bottom: 0.65rem;
-        }
-
-        .step-card h3 {
-            font-family: var(--font-display);
-            font-size: 1.18rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            margin-bottom: 0.35rem;
-        }
-
-        .step-card p {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-        }
-
         .schools-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 1.25rem;
         }
 
@@ -462,12 +475,12 @@
             font-size: 1.22rem;
             font-weight: 700;
             color: var(--navy-deep);
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.45rem;
         }
 
         .school-counts {
             display: flex;
-            gap: 0.5rem;
+            gap: 0.45rem;
             flex-wrap: wrap;
         }
 
@@ -484,21 +497,37 @@
             background: var(--butter-soft);
         }
 
+        .school-card-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+        }
+
         .school-card-link {
             display: inline-block;
             text-align: center;
             background: var(--navy-deep);
             color: var(--butter-yellow);
             font-weight: 700;
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.03em;
-            padding: 0.55rem 0.9rem;
+            padding: 0.55rem 0.65rem;
             text-decoration: none;
+            border: 1.5px solid var(--navy-deep);
         }
 
         .school-card-link:hover {
             background: var(--navy-hover);
+        }
+
+        .school-card-link.borrow-btn {
+            background: var(--butter-yellow);
+            color: var(--navy-deep);
+        }
+
+        .school-card-link.borrow-btn:hover {
+            background: var(--butter-yellow-hover);
         }
 
         .info-banner {
@@ -873,6 +902,7 @@
 
         {% if school %}
         <div class="header-actions">
+            <a href="/s/{{ school.slug }}/borrow" class="btn-staff">Borrow &amp; Pass On</a>
             <select class="header-select" id="headerSchoolSelect" aria-label="Switch School">
                 {% for s in schools %}
                     <option value="{{ s.slug }}" {% if s.slug == school.slug %}selected{% endif %}>{{ s.name }}</option>
@@ -883,6 +913,7 @@
         </div>
         {% else %}
         <div class="header-actions">
+            <a href="/borrow" class="btn-staff">Borrow &amp; Pass On</a>
             <a href="/student" class="btn-primary">Student Sign In</a>
         </div>
         {% endif %}
@@ -891,16 +922,52 @@
 
 {% if selector_mode %}
 <main>
-    <section class="home-hero">
-        <div class="hero-copy-box">
+    <section class="window-choice-grid">
+        <div class="window-card">
             <div>
-                <span class="hero-kicker">School Lost &amp; Found</span>
-                <h1>Left something behind? Let&rsquo;s find it.</h1>
-                <p class="hero-subtext">
-                    See what turned up at the school office, post a missing item with your admission number, and mark items returned when picked up.
+                <span class="window-tag">Window 01</span>
+                <h1>Lost &amp; Found</h1>
+                <p>
+                    Check items turned in to the school office or report something you left behind in class, the lab, or the playground.
                 </p>
+                <ul class="window-bullets">
+                    <li>Browse office photos of found items</li>
+                    <li>File missing reports with your Admission No.</li>
+                    <li>Verify and pick up items at the front desk</li>
+                </ul>
             </div>
+            <div class="window-card-actions">
+                <a href="/s/{{ active_slug }}" class="btn-primary">Open Lost &amp; Found &rarr;</a>
+                <a href="/student?next=lostfound" class="btn-navy-outline">Student Sign In</a>
+            </div>
+        </div>
 
+        <div class="window-card borrow-theme">
+            <div>
+                <span class="window-tag">Window 02</span>
+                <h2>Borrow &amp; Pass On</h2>
+                <p>
+                    Share books and games within your school so they do not sit on a shelf or go to waste.
+                </p>
+                <ul class="window-bullets">
+                    <li>Pass on last year&rsquo;s books or one-time DVD games for juniors to keep</li>
+                    <li>Lend a novel or study guide for 1 to 2 weeks</li>
+                    <li>Request a book you want to read without buying a new copy</li>
+                </ul>
+            </div>
+            <div class="window-card-actions">
+                <a href="/s/{{ active_slug }}/borrow" class="btn-yellow-solid">Open Borrow &amp; Pass On &rarr;</a>
+                <a href="/student?next=borrow" class="btn-staff">Sign In to Post</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-secondary">
+        <div class="stats-panel">
+            <div>
+                <h3>Across Campus</h3>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Live counts from connected school boards.</p>
+            </div>
             <div class="stats-bar">
                 <div class="stat-cell">
                     <span class="stat-num">{{ stats.found }}</span>
@@ -911,81 +978,33 @@
                     <span class="stat-label">Missing</span>
                 </div>
                 <div class="stat-cell">
-                    <span class="stat-num">{{ stats.returned }}</span>
-                    <span class="stat-label">Returned</span>
+                    <span class="stat-num">{{ stats.borrow_available }}</span>
+                    <span class="stat-label">To Borrow</span>
+                </div>
+                <div class="stat-cell">
+                    <span class="stat-num">{{ stats.returned + stats.borrow_shared }}</span>
+                    <span class="stat-label">Shared / Back</span>
                 </div>
             </div>
         </div>
 
-        <aside class="access-panel">
-            <div>
-                <div class="access-panel-title">Sign In</div>
-                <h2>Pick your account type</h2>
-
-                <div class="role-tiles">
-                    <a href="/student" class="role-tile" id="studentRoleTile">
-                        <div class="role-tile-left">
-                            <div class="role-icon-box">
-                                <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                    <circle cx="40" cy="24" r="11" fill="#F5E8AA" stroke="#0F2547" stroke-width="4"/>
-                                    <path d="M22 50C22 41.5 30 37 40 37C50 37 58 41.5 58 50" fill="#93C5FD" stroke="#0F2547" stroke-width="4"/>
-                                    <path d="M18 54L40 60L62 54V67L40 73L18 67V54Z" fill="#FFFFFF" stroke="#0F2547" stroke-width="4"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <span class="role-tile-label">Student</span>
-                                <span class="role-tile-sub">School, Admission No. and password</span>
-                            </div>
-                        </div>
-                        <span class="role-arrow">&rarr;</span>
-                    </a>
-
-                    <a href="/staff?mode=login" class="role-tile" id="staffRoleTile">
-                        <div class="role-tile-left">
-                            <div class="role-icon-box">
-                                <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                    <rect x="14" y="46" width="24" height="22" fill="#F5E8AA" stroke="#0F2547" stroke-width="4"/>
-                                    <circle cx="26" cy="33" r="8" fill="#93C5FD" stroke="#0F2547" stroke-width="4"/>
-                                    <circle cx="56" cy="23" r="8" fill="#F5E8AA" stroke="#0F2547" stroke-width="4"/>
-                                    <path d="M45 48C45 39.5 50 34 56 34C62 34 67 39.5 67 48V68H45V48Z" fill="#0F2547" stroke="#0F2547" stroke-width="4"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <span class="role-tile-label">Staff</span>
-                                <span class="role-tile-sub">Staff ID and password</span>
-                            </div>
-                        </div>
-                        <span class="role-arrow">&rarr;</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="access-note">
-                New staff accounts need the school staff passcode before registering.
-            </div>
-        </aside>
-    </section>
-
-    <section class="section-block">
-        <div class="section-header">
-            <h2>How It Works</h2>
-            <span>Three quick steps</span>
-        </div>
-        <div class="steps-grid">
-            <div class="step-card">
-                <span class="step-num">1</span>
-                <h3>Post or Log</h3>
-                <p>Report a lost bag, bottle, or ID with your admission number, or let staff log found items with a photo.</p>
-            </div>
-            <div class="step-card">
-                <span class="step-num">2</span>
-                <h3>Search the Board</h3>
-                <p>Look up items by classroom, lab, color, or category instead of checking every room by hand.</p>
-            </div>
-            <div class="step-card">
-                <span class="step-num">3</span>
-                <h3>Pick It Up</h3>
-                <p>Go to the school office with your ID to claim your item and mark the post returned.</p>
+        <div class="access-panel">
+            <h3>Sign In</h3>
+            <div class="role-tiles">
+                <a href="/student" class="role-tile" id="studentRoleTile">
+                    <div>
+                        <span class="role-tile-label">Student</span>
+                        <span class="role-tile-sub">Admission No. &amp; password</span>
+                    </div>
+                    <span class="role-arrow">&rarr;</span>
+                </a>
+                <a href="/staff?mode=login" class="role-tile" id="staffRoleTile">
+                    <div>
+                        <span class="role-tile-label">Staff</span>
+                        <span class="role-tile-sub">Staff ID &amp; password</span>
+                    </div>
+                    <span class="role-arrow">&rarr;</span>
+                </a>
             </div>
         </div>
     </section>
@@ -994,7 +1013,7 @@
     <section class="section-block">
         <div class="section-header">
             <h2>Schools on BACKTRACK</h2>
-            <span>{{ schools|length }} {% if schools|length == 1 %}school{% else %}schools{% endif %}</span>
+            <span>Pick a board below</span>
         </div>
         <div class="schools-grid">
             {% for s in schools %}
@@ -1004,10 +1023,13 @@
                     <div class="school-counts">
                         <span class="mini-tag yellow">{{ s.found_count or 0 }} Found</span>
                         <span class="mini-tag">{{ s.lost_count or 0 }} Missing</span>
-                        <span class="mini-tag">{{ s.returned_count or 0 }} Returned</span>
+                        <span class="mini-tag yellow">{{ s.borrow_open_count or 0 }} Borrow / Pass On</span>
                     </div>
                 </div>
-                <a href="/s/{{ s.slug }}" class="school-card-link">Open Board &rarr;</a>
+                <div class="school-card-links">
+                    <a href="/s/{{ s.slug }}" class="school-card-link">Lost &amp; Found</a>
+                    <a href="/s/{{ s.slug }}/borrow" class="school-card-link borrow-btn">Borrow &amp; Pass On</a>
+                </div>
             </div>
             {% endfor %}
         </div>
@@ -1061,7 +1083,7 @@
 {% else %}
 <main>
     <div class="info-banner" id="bannerNotice">
-        <span><strong>{{ school.name }}:</strong> Browse found items or post a missing item using your Admission No.</span>
+        <span><strong>{{ school.name }} Lost &amp; Found:</strong> Browse found items or post a missing item using your Admission No.</span>
     </div>
 
     <div class="controls">
@@ -1087,7 +1109,6 @@
 </main>
 {% endif %}
 
-<!-- Report / Log Item Modal -->
 <div class="modal-backdrop" id="reportModal">
     <div class="modal">
         <h2 id="modalTitle">Report a Lost Item</h2>
@@ -1151,7 +1172,6 @@
     </div>
 </div>
 
-<!-- Full Image Lightbox -->
 <div class="modal-backdrop" id="lightboxModal">
     <img id="lightboxImg" class="lightbox-img" src="" alt="Full item view">
 </div>
@@ -1233,7 +1253,7 @@
             staffBtn.classList.remove('logged-in');
             postBtn.textContent = 'Report Lost Item';
             const stuLabel = activeStudentInfo ? `Signed in as <strong>${escapeHtml(activeStudentInfo)}</strong> &bull; ` : '';
-            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)}:</strong> ${stuLabel}Browse found items or post a missing item for this school.</span>`;
+            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)} Lost &amp; Found:</strong> ${stuLabel}Browse found items or report a missing item for this school.</span>`;
         }
     }
 
