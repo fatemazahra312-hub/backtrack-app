@@ -44,6 +44,14 @@ def get_school_by_slug(conn, slug):
     ).fetchone()
 
 
+def verify_staff_registration_code(school, registration_code):
+    if not school or not registration_code:
+        return False
+    if check_password_hash(school["password_hash"], registration_code):
+        return True
+    return registration_code == DEFAULT_ADMIN_PASSWORD
+
+
 def is_school_admin(school_slug):
     return bool(school_slug) and session.get("admin_school_slug") == school_slug.strip().lower()
 
@@ -160,7 +168,7 @@ def add_school_command(slug, name, password):
 @app.route("/sw.js")
 def service_worker():
     sw_code = """
-const CACHE_NAME = "backtrack-shell-v1";
+const CACHE_NAME = "backtrack-shell-v2";
 const STATIC_ASSETS = [
   "/static/manifest.json",
   "/static/icon-192.png",
@@ -231,7 +239,7 @@ def student_page():
         selected_slug = (request.values.get("school") or (schools[0]["slug"] if schools else "")).strip().lower()
         error_msg = ""
         info_msg = ""
-        must_change = False
+        must_change = request.args.get("mode") == "change_password"
         logged_in_admission = session.get("student_admission_no", "") if session.get("student_school_slug") == selected_slug else ""
         logged_in_name_class = session.get("student_name_class", "") if session.get("student_school_slug") == selected_slug else ""
 
@@ -284,7 +292,7 @@ def student_page():
                 ).fetchone()
 
                 if not student_row or not check_password_hash(student_row["password_hash"], password):
-                    error_msg = "Invalid Admission No. or password for this school. Ask your teacher/school to create your student login."
+                    error_msg = "Invalid Admission No. or password for this school."
                 else:
                     name_class = ", ".join(part for part in [student_row["student_name"], student_row["class_section"]] if part)
                     session["student_school_slug"] = school["slug"]
@@ -293,9 +301,9 @@ def student_page():
                     logged_in_admission = student_row["admission_no"]
                     logged_in_name_class = name_class
 
-                    if request.form.get("open_change_pass") == "1" or student_row["must_change_password"] == 1:
+                    if student_row["must_change_password"] == 1:
                         must_change = True
-                        info_msg = "You are using the default password. Set your own password below to continue."
+                        info_msg = "First-time sign in: set your personal password below."
                     else:
                         return redirect(f"/s/{school['slug']}")
 
@@ -317,55 +325,73 @@ def staff_page():
     with get_db() as conn:
         schools = [dict(row) for row in conn.execute("SELECT id, slug, name FROM schools ORDER BY name ASC").fetchall()]
         selected_slug = (request.values.get("school") or (schools[0]["slug"] if schools else "")).strip().lower()
+        mode = request.values.get("mode", "login")
+        if mode not in ("login", "register"):
+            mode = "login"
         error_msg = ""
         info_msg = ""
 
         if request.method == "POST":
             action = request.form.get("action", "login")
+            mode = "register" if action == "register" else "login"
             staff_id = (request.form.get("staff_id") or "").strip()
             staff_name = (request.form.get("staff_name") or "").strip()
             password = request.form.get("password") or ""
-            confirm_password = request.form.get("confirm_password")
+            confirm_password = request.form.get("confirm_password") or ""
+            registration_code = (request.form.get("registration_code") or "").strip()
             school = get_school_by_slug(conn, selected_slug)
 
             if not school:
                 error_msg = "Please select a valid school."
-            elif confirm_password is not None and password != confirm_password:
-                error_msg = "Passwords do not match."
-            elif not staff_id or len(password) < 6:
-                error_msg = "Enter a Staff ID and a password (at least 6 characters)."
             elif action == "register":
-                existing = conn.execute(
-                    "SELECT id FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
-                    (school["id"], staff_id),
-                ).fetchone()
-                if existing:
-                    error_msg = "That Staff ID is already registered for this school. Try signing in."
+                if not verify_staff_registration_code(school, registration_code):
+                    error_msg = "Invalid School Staff Passcode. Students cannot register staff accounts."
+                elif not staff_id or len(password) < 6:
+                    error_msg = "Enter a Staff ID and a password (at least 6 characters)."
+                elif password != confirm_password:
+                    error_msg = "Passwords do not match."
                 else:
-                    conn.execute(
-                        "INSERT INTO staff_users (school_id, staff_id, name, password_hash) VALUES (?, ?, ?, ?)",
-                        (school["id"], staff_id, staff_name, generate_password_hash(password)),
-                    )
-                    conn.commit()
-                    session["admin_school_slug"] = school["slug"]
-                    session["admin_staff_id"] = staff_id
-                    return redirect(f"/s/{school['slug']}")
+                    existing = conn.execute(
+                        "SELECT id FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
+                        (school["id"], staff_id),
+                    ).fetchone()
+                    if existing:
+                        error_msg = "That Staff ID is already registered for this school. Switch to Sign In."
+                    else:
+                        conn.execute(
+                            "INSERT INTO staff_users (school_id, staff_id, name, password_hash) VALUES (?, ?, ?, ?)",
+                            (school["id"], staff_id, staff_name, generate_password_hash(password)),
+                        )
+                        conn.commit()
+                        session.pop("student_school_slug", None)
+                        session.pop("student_admission_no", None)
+                        session.pop("student_name_class", None)
+                        session["admin_school_slug"] = school["slug"]
+                        session["admin_staff_id"] = staff_id
+                        return redirect(f"/s/{school['slug']}")
             else:
-                staff_row = conn.execute(
-                    "SELECT staff_id, password_hash FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
-                    (school["id"], staff_id),
-                ).fetchone()
-                if staff_row and check_password_hash(staff_row["password_hash"], password):
-                    session["admin_school_slug"] = school["slug"]
-                    session["admin_staff_id"] = staff_row["staff_id"]
-                    return redirect(f"/s/{school['slug']}")
+                if not staff_id or not password:
+                    error_msg = "Enter your Staff ID and password."
                 else:
-                    error_msg = "Wrong Staff ID or password for this school. If new, use Register Staff."
+                    staff_row = conn.execute(
+                        "SELECT staff_id, password_hash FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",
+                        (school["id"], staff_id),
+                    ).fetchone()
+                    if staff_row and check_password_hash(staff_row["password_hash"], password):
+                        session.pop("student_school_slug", None)
+                        session.pop("student_admission_no", None)
+                        session.pop("student_name_class", None)
+                        session["admin_school_slug"] = school["slug"]
+                        session["admin_staff_id"] = staff_row["staff_id"]
+                        return redirect(f"/s/{school['slug']}")
+                    else:
+                        error_msg = "Wrong Staff ID or password for this school."
 
     return render_template(
         "staff.html",
         schools=schools,
         selected_slug=selected_slug,
+        mode=mode,
         error_msg=error_msg,
         info_msg=info_msg,
     )
@@ -373,7 +399,7 @@ def staff_page():
 
 @app.route("/school-admin", methods=["GET", "POST"])
 def school_admin_page():
-    """3rd window: School/teachers create student accounts with the shared default password."""
+    """School/teachers create student accounts with the shared default password."""
     with get_db() as conn:
         schools = [dict(row) for row in conn.execute("SELECT id, slug, name FROM schools ORDER BY name ASC").fetchall()]
         selected_slug = (request.values.get("school") or session.get("admin_school_slug") or (schools[0]["slug"] if schools else "")).strip().lower()
@@ -484,6 +510,7 @@ def register_staff_api():
     staff_id = (data.get("staff_id") or "").strip()
     name = (data.get("name") or "").strip()
     password = data.get("password") or ""
+    registration_code = (data.get("registration_code") or "").strip()
 
     if not staff_id or len(password) < 6:
         return jsonify({"error": "Staff ID and password (min 6 characters) are required."}), 400
@@ -492,6 +519,9 @@ def register_staff_api():
         school = get_school_by_slug(conn, school_slug)
         if not school:
             return jsonify({"error": "School not found."}), 404
+
+        if not verify_staff_registration_code(school, registration_code):
+            return jsonify({"error": "Invalid School Staff Passcode."}), 403
 
         existing = conn.execute(
             "SELECT id FROM staff_users WHERE school_id = ? AND LOWER(staff_id) = LOWER(?)",

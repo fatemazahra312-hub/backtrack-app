@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Login &mdash; BACKTRACK</title>
+    <title>Student Sign In &mdash; BACKTRACK</title>
     <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#0F172A">
+    <meta name="theme-color" content="#0F2547">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,8 +13,25 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-baby-blue: #EBF5FF;
+            --card-white: #FFFFFF;
+            --navy-deep: #0F2547;
+            --navy-hover: #1A365D;
+            --butter-yellow: #FDE047;
+            --butter-yellow-hover: #FACC15;
+            --butter-soft: #FEF9C3;
+            --text-navy: #0F2547;
+            --text-muted: #475569;
+            --border-blue: #BFDBFE;
+            --error-bg: #FEE2E2;
+            --error-text: #991B1B;
+            --info-bg: #FEF9C3;
+            --info-text: #0F2547;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -23,16 +40,18 @@
         }
 
         body {
-            background-color: #F9FAFB;
-            color: #0F172A;
-            line-height: 1.5;
+            background: linear-gradient(180deg, #DCEEFF 0%, var(--bg-baby-blue) 50%, #F5F9FF 100%);
+            color: var(--text-navy);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         header {
-            background-color: #0F172A;
+            background-color: var(--navy-deep);
             color: #FFFFFF;
-            padding: 1.1rem 2rem;
-            border-bottom: 4px solid #0284C7;
+            padding: 1.05rem 2rem;
+            border-bottom: 4px solid var(--butter-yellow);
         }
 
         .nav-inner {
@@ -54,57 +73,82 @@
         .logo-wordmark {
             font-family: 'Roboto Slab', Georgia, serif;
             font-weight: 700;
-            font-size: 1.7rem;
+            font-size: 1.75rem;
             letter-spacing: 0.04em;
-            color: #FFFFFF;
             line-height: 1;
             display: flex;
             align-items: center;
         }
 
-        .logo-wordmark span {
-            color: #38BDF8;
-        }
-
-        .back-link {
-            color: #E2E8F0;
-            text-decoration: none;
-            font-size: 0.9rem;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 0.5rem 0.9rem;
-            border-radius: 7px;
-        }
-
-        .back-link:hover {
-            background: rgba(255, 255, 255, 0.1);
+        .logo-wordmark .back {
             color: #FFFFFF;
         }
 
-        main {
-            max-width: 500px;
-            margin: 2.2rem auto;
-            padding: 0 1.25rem;
+        .logo-wordmark .track {
+            color: var(--butter-yellow);
         }
 
-        .card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-top: 4px solid #0284C7;
-            border-radius: 12px;
-            padding: 1.75rem;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        .back-link {
+            color: #E0F2FE;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: var(--butter-yellow);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.25rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-white);
+            border: 1px solid var(--border-blue);
+            border-top: 6px solid var(--navy-deep);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 14px 32px rgba(15, 37, 71, 0.09);
         }
 
         h1 {
             font-size: 1.45rem;
-            margin-bottom: 0.35rem;
-            color: #0F172A;
+            font-weight: 800;
+            color: var(--navy-deep);
+            margin-bottom: 0.3rem;
         }
 
-        .sub {
-            color: #475569;
-            font-size: 0.92rem;
-            margin-bottom: 1.25rem;
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.3rem;
+        }
+
+        .alert {
+            padding: 0.75rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .alert-error {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid #FCA5A5;
+        }
+
+        .alert-info {
+            background: var(--info-bg);
+            color: var(--info-text);
+            border: 1px solid var(--butter-yellow);
         }
 
         .form-group {
@@ -113,95 +157,64 @@
 
         label {
             display: block;
-            font-size: 0.88rem;
-            font-weight: 600;
+            font-size: 0.86rem;
+            font-weight: 700;
             margin-bottom: 0.35rem;
-            color: #0F172A;
+            color: var(--navy-deep);
         }
 
-        input, select {
+        select, input {
             width: 100%;
             padding: 0.65rem 0.8rem;
-            border: 1px solid #CBD5E1;
-            border-radius: 7px;
-            font-size: 0.95rem;
-            background: #F9FAFB;
+            border: 1px solid var(--border-blue);
+            border-radius: 8px;
+            font-size: 0.94rem;
+            color: var(--text-navy);
+            background: #F8FBFF;
         }
 
-        .password-row {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-
-        .password-row input {
-            flex: 1;
-        }
-
-        .toggle-btn {
-            padding: 0.65rem 0.85rem;
-            border-radius: 7px;
-            border: 1px solid #CBD5E1;
-            background: #F1F5F9;
-            color: #0F172A;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
+        select:focus, input:focus {
+            outline: 2px solid var(--navy-deep);
+            outline-offset: -1px;
+            background: #FFFFFF;
         }
 
         .btn-submit {
             width: 100%;
-            padding: 0.72rem 1rem;
-            border-radius: 7px;
-            font-size: 0.95rem;
-            font-weight: 600;
+            background-color: var(--butter-yellow);
+            color: var(--navy-deep);
+            border: 1px solid #EAB308;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.96rem;
+            font-weight: 800;
             cursor: pointer;
-            border: none;
-            background: #0284C7;
-            color: #FFFFFF;
-            margin-top: 0.5rem;
+            margin-top: 0.35rem;
+            transition: all 0.15s ease;
         }
 
         .btn-submit:hover {
-            background: #0369A1;
+            background-color: var(--butter-yellow-hover);
         }
 
-        .btn-secondary {
-            width: 100%;
-            padding: 0.65rem 1rem;
-            border-radius: 7px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1px solid #CBD5E1;
-            background: #F8FAFC;
-            color: #0F172A;
-            margin-top: 0.6rem;
+        .footer-links {
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-blue);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.86rem;
         }
 
-        .msg-err {
-            background: #FEE2E2;
-            color: #991B1B;
-            padding: 0.7rem 0.9rem;
-            border-radius: 7px;
-            font-size: 0.88rem;
-            margin-bottom: 1rem;
+        .footer-links a {
+            color: var(--navy-deep);
+            text-decoration: none;
+            font-weight: 700;
         }
 
-        .msg-ok {
-            background: #E0F2FE;
-            color: #0369A1;
-            padding: 0.7rem 0.9rem;
-            border-radius: 7px;
-            font-size: 0.88rem;
-            margin-bottom: 1rem;
-        }
-
-        .note {
-            margin-top: 1rem;
-            font-size: 0.82rem;
-            color: #64748B;
+        .footer-links a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -209,7 +222,7 @@
 <header>
     <div class="nav-inner">
         <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
-            <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
                       stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
                 <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
@@ -218,148 +231,101 @@
                       stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
                 <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
                       stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <circle cx="32.5" cy="32.5" r="4" fill="#38BDF8"/>
+                <circle cx="32.5" cy="32.5" r="4" fill="#FDE047"/>
             </svg>
-            <div class="logo-wordmark">BACK<span>TRACK</span></div>
+            <div class="logo-wordmark">
+                <span class="back">BACK</span><span class="track">TRACK</span>
+            </div>
         </a>
-        <a href="/" class="back-link">Home</a>
+        <a href="/" class="back-link">&larr; Home</a>
     </div>
 </header>
 
 <main>
-    <div class="card">
-        <div class="msg-err" id="clientErr" style="display: none;"></div>
+    <div class="auth-card">
+        {% if must_change %}
+            <h1>Set Personal Password</h1>
+            <p class="subtitle">Update your student password before continuing to the portal.</p>
+        {% else %}
+            <h1>Student Sign In</h1>
+            <p class="subtitle">Sign in with your school, Admission No., and password.</p>
+        {% endif %}
+
         {% if error_msg %}
-            <div class="msg-err">{{ error_msg }}</div>
+            <div class="alert alert-error">{{ error_msg }}</div>
         {% endif %}
         {% if info_msg %}
-            <div class="msg-ok">{{ info_msg }}</div>
+            <div class="alert alert-info">{{ info_msg }}</div>
         {% endif %}
 
         {% if must_change %}
-        <h1>Change Your Password</h1>
-        <p class="sub">Set a personal password (at least 6 characters) for your student account.</p>
-
-        <form method="POST" action="/student" id="changePassForm">
+        <form method="POST" action="/student">
             <input type="hidden" name="mode" value="change_password">
             <div class="form-group">
-                <label for="cp_school">School</label>
-                <select id="cp_school" name="school" required>
+                <label for="schoolSelect">School</label>
+                <select id="schoolSelect" name="school" required onchange="onSchoolChange(this.value)">
                     {% for s in schools %}
                         <option value="{{ s.slug }}" {% if s.slug == selected_slug %}selected{% endif %}>{{ s.name }}</option>
                     {% endfor %}
                 </select>
             </div>
-
             <div class="form-group">
-                <label for="cp_admission">Admission No.</label>
-                <input type="text" id="cp_admission" name="admission_no" value="{{ logged_in_admission }}" required>
+                <label for="admissionNo">Admission No.</label>
+                <input type="text" id="admissionNo" name="admission_no" value="{{ logged_in_admission }}" placeholder="e.g., ADM-1042" required>
             </div>
-
             <div class="form-group">
-                <label for="cp_current">Current / Default Password</label>
-                <input type="password" id="cp_current" name="current_password" placeholder="Enter current or default password" required>
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" name="current_password" placeholder="Default: {{ default_student_password }}" required>
             </div>
-
             <div class="form-group">
-                <label for="cp_new">New Password (at least 6 characters)</label>
-                <div class="password-row">
-                    <input type="password" id="cp_new" name="new_password" placeholder="Create your new password" required>
-                    <button type="button" class="toggle-btn" id="cpToggleBtn">Show</button>
-                </div>
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" name="new_password" placeholder="At least 6 characters" required>
             </div>
-
             <div class="form-group">
-                <label for="cp_confirm">Confirm New Password</label>
-                <input type="password" id="cp_confirm" name="confirm_password" placeholder="Re-enter your new password" required>
+                <label for="confirmPassword">Confirm New Password</label>
+                <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter new password" required>
             </div>
-
-            <button type="submit" class="btn-submit">Save New Password &amp; Continue</button>
+            <button type="submit" class="btn-submit">Save Password &amp; Continue</button>
         </form>
         {% else %}
-        <h1>Student Login</h1>
-        <p class="sub">Sign in with your school, Admission No., and password.</p>
-
-        <form method="POST" action="/student" id="studentLoginForm">
+        <form method="POST" action="/student">
             <input type="hidden" name="mode" value="login">
             <div class="form-group">
-                <label for="accessSchoolSelect">Select School</label>
-                <select id="accessSchoolSelect" name="school" required>
-                    <option value="" {% if not selected_slug %}selected{% endif %} disabled>-- Choose your school --</option>
+                <label for="schoolSelect">School</label>
+                <select id="schoolSelect" name="school" required onchange="onSchoolChange(this.value)">
                     {% for s in schools %}
                         <option value="{{ s.slug }}" {% if s.slug == selected_slug %}selected{% endif %}>{{ s.name }}</option>
                     {% endfor %}
                 </select>
             </div>
-
             <div class="form-group">
-                <label for="studentAdmissionNo">Admission No.</label>
-                <input type="text" id="studentAdmissionNo" name="admission_no" value="{{ logged_in_admission }}" placeholder="e.g., ADM-2026-1042" required>
+                <label for="admissionNo">Admission No.</label>
+                <input type="text" id="admissionNo" name="admission_no" value="{{ logged_in_admission }}" placeholder="e.g., ADM-1042" required>
             </div>
-
             <div class="form-group">
-                <label for="studentPassword">Password</label>
-                <div class="password-row">
-                    <input type="password" id="studentPassword" name="password" placeholder="Default password: {{ default_student_password }}" required>
-                    <button type="button" class="toggle-btn" id="toggleLoginPassBtn">Show</button>
-                </div>
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
             </div>
-
-            <button type="submit" class="btn-submit">Continue to School Board</button>
-            <button type="submit" name="open_change_pass" value="1" formnovalidate class="btn-secondary">Sign In &amp; Change Password</button>
+            <button type="submit" class="btn-submit">Sign In</button>
         </form>
-        <p class="note">Student accounts are created by your school or teacher with a shared default password, which you can customize anytime.</p>
         {% endif %}
+
+        <div class="footer-links">
+            {% if must_change %}
+                <a href="/student?school={{ selected_slug }}">&larr; Back to Sign In</a>
+            {% else %}
+                <a href="/student?school={{ selected_slug }}&mode=change_password">Change Password</a>
+            {% endif %}
+            <a href="/s/{{ selected_slug }}">Browse Portal</a>
+        </div>
     </div>
 </main>
 
 <script>
-    const loginPass = document.getElementById('studentPassword');
-    const toggleLoginBtn = document.getElementById('toggleLoginPassBtn');
-    if (loginPass && toggleLoginBtn) {
-        toggleLoginBtn.addEventListener('click', () => {
-            const show = loginPass.type === 'password';
-            loginPass.type = show ? 'text' : 'password';
-            toggleLoginBtn.textContent = show ? 'Hide' : 'Show';
-        });
-    }
-
-    const cpNew = document.getElementById('cp_new');
-    const cpConfirm = document.getElementById('cp_confirm');
-    const cpToggle = document.getElementById('cpToggleBtn');
-    const cpForm = document.getElementById('changePassForm');
-    const clientErr = document.getElementById('clientErr');
-
-    if (cpNew && cpConfirm && cpToggle) {
-        cpToggle.addEventListener('click', () => {
-            const show = cpNew.type === 'password';
-            cpNew.type = show ? 'text' : 'password';
-            cpConfirm.type = show ? 'text' : 'password';
-            cpToggle.textContent = show ? 'Hide' : 'Show';
-        });
-    }
-
-    if (cpForm && cpNew && cpConfirm && clientErr) {
-        cpForm.addEventListener('submit', (e) => {
-            clientErr.style.display = 'none';
-            if (cpNew.value.length < 6) {
-                e.preventDefault();
-                clientErr.textContent = 'New password must be at least 6 characters.';
-                clientErr.style.display = 'block';
-                return;
-            }
-            if (cpNew.value !== cpConfirm.value) {
-                e.preventDefault();
-                clientErr.textContent = 'New passwords do not match.';
-                clientErr.style.display = 'block';
-            }
-        });
-    }
-
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
-        });
+    function onSchoolChange(slug) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('school', slug);
+        window.location.href = url.toString();
     }
 </script>
 </body>
