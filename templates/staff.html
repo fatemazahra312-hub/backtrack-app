@@ -402,18 +402,29 @@
       text-align: center;
       font-size: 14px;
     }
+      .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); }
+    .brand-mark-svg { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }
+    .brand-name { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: 0.08em; line-height: 1.05; color: #FDE99B; }
+    .brand-school { font-size: 12px; color: rgba(255, 255, 255, 0.88); line-height: 1.25; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="{{ url_for('index') }}" class="brand">
-        <img src="{{ url_for('static', filename='logo-mark.png') }}" alt="BACKTRACK logo" width="38" height="38" style="display:block;border:1.5px solid #D9A726;object-fit:cover;" />
-        <span>
-          <span class="brand-name">BACKTRACK</span><br />
-          <span class="brand-school">{{ school['name'] if school else 'Billabong High International School, Noida' }}</span>
-        </span>
-      </a>
+      <a href="{{ url_for('index') }}" class="brand" aria-label="BACKTRACK Home">
+  <span class="brand-mark-svg" aria-hidden="true">
+    <svg viewBox="0 0 42 42" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 7H22.5C27.2 7 30.5 9.7 30.5 13.8C30.5 16.8 28.7 19.1 25.9 20.1C29.3 21.1 31.5 23.8 31.5 27.4C31.5 32.1 27.7 35 22.3 35H10V7Z" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="miter" />
+      <path d="M15.5 12.2H21.8C23.8 12.2 25.2 13.3 25.2 15.1C25.2 17 23.8 18.2 21.6 18.2H15.5V12.2Z" stroke="#FFFFFF" stroke-width="2.2" />
+      <path d="M15.5 22.2H22.4C24.8 22.2 26.2 23.5 26.2 25.7C26.2 28 24.7 29.5 22.1 29.5H15.5V22.2Z" stroke="#FFFFFF" stroke-width="2.2" />
+      <rect x="27.5" y="27.5" width="7.5" height="7.5" fill="#FDE99B" />
+    </svg>
+  </span>
+  <span>
+    <span class="brand-name">BACKTRACK</span><br />
+    <span class="brand-school">{{ school['name'] if school else 'Billabong High International School, Noida' }}</span>
+  </span>
+</a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="{{ url_for('index') }}" class="nav-link">Lost &amp; Found</a>
         <a href="{{ url_for('borrow_board') }}" class="nav-link">Borrow &amp; Pass On</a>
@@ -713,4 +724,5 @@
   </script>
 </body>
 </html>
+
 
