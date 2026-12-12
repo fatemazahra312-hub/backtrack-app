@@ -1,5 +1,4 @@
 import os
-import re
 import sqlite3
 import uuid
 from datetime import datetime
@@ -148,13 +147,13 @@ def init_db():
         CREATE TABLE IF NOT EXISTS items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             school_id INTEGER NOT NULL,
-            kind TEXT NOT NULL DEFAULT 'found', -- 'found' or 'lost'
+            kind TEXT NOT NULL DEFAULT 'found',
             title TEXT NOT NULL,
             category TEXT NOT NULL DEFAULT 'Other',
             description TEXT NOT NULL DEFAULT '',
             location TEXT NOT NULL DEFAULT '',
             date_reported TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'open', -- 'open', 'claimed', 'returned'
+            status TEXT NOT NULL DEFAULT 'open',
             image_url TEXT NOT NULL DEFAULT '',
             reporter_name TEXT NOT NULL DEFAULT '',
             reporter_contact TEXT NOT NULL DEFAULT '',
@@ -181,7 +180,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS borrow_posts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             school_id INTEGER NOT NULL,
-            post_type TEXT NOT NULL DEFAULT 'borrow', -- 'borrow' (lend temporarily) or 'pass_on' (give away)
+            post_type TEXT NOT NULL DEFAULT 'borrow',
             title TEXT NOT NULL,
             category TEXT NOT NULL DEFAULT 'Books & Study',
             description TEXT NOT NULL DEFAULT '',
@@ -191,7 +190,7 @@ def init_db():
             owner_grade TEXT NOT NULL DEFAULT '',
             owner_contact TEXT NOT NULL DEFAULT '',
             image_url TEXT NOT NULL DEFAULT '',
-            status TEXT NOT NULL DEFAULT 'available', -- 'available', 'requested', 'handed_over'
+            status TEXT NOT NULL DEFAULT 'available',
             requester_name TEXT NOT NULL DEFAULT '',
             requester_grade TEXT NOT NULL DEFAULT '',
             requester_note TEXT NOT NULL DEFAULT '',
@@ -242,7 +241,7 @@ def init_db():
 
 
 # ---------------------------------------------------------------------------
-# General Helpers
+# General & Auth Helpers
 # ---------------------------------------------------------------------------
 
 
@@ -286,6 +285,21 @@ def current_staff():
     return get_db().execute("SELECT * FROM staff WHERE id = ?", (staff_pk,)).fetchone()
 
 
+def is_signed_in():
+    return bool(session.get("student_id") or session.get("staff_pk"))
+
+
+def require_signed_in(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not is_signed_in():
+            flash("Please sign in first to continue.", "error")
+            return redirect(url_for("index"))
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
 @app.context_processor
 def inject_globals():
     school = get_primary_school()
@@ -321,21 +335,23 @@ self.addEventListener('activate', (event) => { event.waitUntil(self.clients.clai
 def manifest():
     manifest_path = BASE_DIR / "static" / "manifest.json"
     if manifest_path.exists():
-        return send_from_directory(str(BASE_DIR / "static"), "manifest.json", mimetype="application/manifest+json")
+        return send_from_directory(
+            str(BASE_DIR / "static"), "manifest.json", mimetype="application/manifest+json"
+        )
     return jsonify(
         {
             "name": f"BACKTRACK — {SCHOOL_NAME}",
             "short_name": "BACKTRACK",
             "start_url": "/",
             "display": "standalone",
-            "background_color": "#F5E8AA",
+            "background_color": "#D8EBFF",
             "theme_color": "#0F2547",
         }
     )
 
 
 # ---------------------------------------------------------------------------
-# Main Lost & Found Board Routes
+# Main Homepage & Lost & Found Routes
 # ---------------------------------------------------------------------------
 
 
@@ -414,6 +430,7 @@ def index(school_slug=None):
 @app.route("/report", methods=["POST"])
 @app.route("/found", methods=["POST"])
 @app.route("/items/new", methods=["POST"])
+@require_signed_in
 def create_item():
     db = get_db()
     school = get_primary_school()
@@ -426,7 +443,9 @@ def create_item():
     category = (request.form.get("category") or "Other").strip()
     description = (request.form.get("description") or "").strip()
     location = (request.form.get("location") or "").strip()
-    date_reported = (request.form.get("date_reported") or datetime.now().strftime("%Y-%m-%d")).strip()
+    date_reported = (
+        request.form.get("date_reported") or datetime.now().strftime("%Y-%m-%d")
+    ).strip()
     reporter_name = (request.form.get("reporter_name") or "").strip()
     reporter_contact = (request.form.get("reporter_contact") or "").strip()
 
@@ -467,6 +486,7 @@ def create_item():
 
 @app.route("/claim/<int:item_id>", methods=["POST"])
 @app.route("/items/<int:item_id>/claim", methods=["POST"])
+@require_signed_in
 def claim_item(item_id):
     db = get_db()
     school = get_primary_school()
@@ -508,6 +528,7 @@ def claim_item(item_id):
 
 @app.route("/borrow")
 @app.route("/s/<school_slug>/borrow")
+@require_signed_in
 def borrow_board(school_slug=None):
     db = get_db()
     school = get_primary_school()
@@ -552,6 +573,7 @@ def borrow_board(school_slug=None):
 
 @app.route("/borrow/add", methods=["POST"])
 @app.route("/s/<school_slug>/borrow/add", methods=["POST"])
+@require_signed_in
 def create_borrow_post(school_slug=None):
     db = get_db()
     school = get_primary_school()
@@ -610,6 +632,7 @@ def create_borrow_post(school_slug=None):
 
 
 @app.route("/borrow/<int:post_id>/request", methods=["POST"])
+@require_signed_in
 def request_borrow_post(post_id):
     db = get_db()
     school = get_primary_school()
@@ -645,6 +668,7 @@ def request_borrow_post(post_id):
 
 
 @app.route("/borrow/<int:post_id>/status", methods=["POST"])
+@require_signed_in
 def update_borrow_status(post_id):
     db = get_db()
     school = get_primary_school()
@@ -733,9 +757,10 @@ def student_portal():
                         ),
                     )
                     db.commit()
+                    session.pop("staff_pk", None)
                     session["student_id"] = cur.lastrowid
-                    flash(f"Welcome to BACKTRACK, {full_name}!", "success")
-                    return redirect(url_for("student_portal"))
+                    flash(f"Welcome to BACKTRACK, {full_name}! Choose how you'd like to continue.", "success")
+                    return redirect(url_for("index"))
 
         elif action == "change_password":
             student = current_student()
@@ -768,9 +793,13 @@ def student_portal():
                 if not student or not check_password_hash(student["password_hash"], password):
                     flash("Invalid Admission Number or password.", "error")
                 else:
+                    session.pop("staff_pk", None)
                     session["student_id"] = student["id"]
-                    flash(f"Signed in as {student['full_name'] or student['admission_no']}.", "success")
-                    return redirect(url_for("student_portal"))
+                    flash(
+                        f"Signed in as {student['full_name'] or student['admission_no']}. Choose how you'd like to continue.",
+                        "success",
+                    )
+                    return redirect(url_for("index"))
 
     student = current_student()
     my_items = []
@@ -780,7 +809,8 @@ def student_portal():
             "SELECT * FROM items WHERE school_id = ? ORDER BY id DESC LIMIT 20", (school["id"],)
         ).fetchall()
         my_borrow = db.execute(
-            "SELECT * FROM borrow_posts WHERE school_id = ? ORDER BY id DESC LIMIT 20", (school["id"],)
+            "SELECT * FROM borrow_posts WHERE school_id = ? ORDER BY id DESC LIMIT 20",
+            (school["id"],),
         ).fetchall()
 
     return render_template(
@@ -866,132 +896,58 @@ def staff_portal():
                         ),
                     )
                     db.commit()
+                    session.pop("student_id", None)
                     session["staff_pk"] = cur.lastrowid
-                    flash(f"Staff account created for {full_name}.", "success")
-                    return redirect(url_for("staff_portal"))
+                    flash(f"Staff account created for {full_name}. Choose how you'd like to continue.", "success")
+                    return redirect(url_for("index"))
+
         else:
             mode = "login"
             if not staff_id_code or not password:
                 flash("Enter both your Staff ID and password.", "error")
             else:
-                member = db.execute(
+                staff_row = db.execute(
                     "SELECT * FROM staff WHERE school_id = ? AND staff_id = ?",
                     (school["id"], staff_id_code),
                 ).fetchone()
-                if not member or not check_password_hash(member["password_hash"], password):
+                if not staff_row or not check_password_hash(staff_row["password_hash"], password):
                     flash("Invalid Staff ID or password.", "error")
                 else:
-                    session["staff_pk"] = member["id"]
-                    flash(f"Welcome back, {member['full_name'] or member['staff_id']}.", "success")
-                    return redirect(url_for("staff_portal"))
+                    session.pop("student_id", None)
+                    session["staff_pk"] = staff_row["id"]
+                    flash(
+                        f"Signed in as {staff_row['full_name'] or staff_row['staff_id']}. Choose how you'd like to continue.",
+                        "success",
+                    )
+                    return redirect(url_for("index"))
 
-    staff = current_staff()
+    staff_row = current_staff()
     all_items = []
     all_borrow = []
-    all_students = []
-    if staff:
+    students_list = []
+    if staff_row:
         all_items = db.execute(
             "SELECT * FROM items WHERE school_id = ? ORDER BY id DESC", (school["id"],)
         ).fetchall()
         all_borrow = db.execute(
             "SELECT * FROM borrow_posts WHERE school_id = ? ORDER BY id DESC", (school["id"],)
         ).fetchall()
-        all_students = db.execute(
+        students_list = db.execute(
             "SELECT * FROM students WHERE school_id = ? ORDER BY admission_no ASC", (school["id"],)
         ).fetchall()
 
     return render_template(
         "staff.html",
         school=school,
-        staff=staff,
+        staff_user=staff_row,
         mode=mode,
-        items=all_items,
-        borrow_posts=all_borrow,
-        students=all_students,
+        all_items=all_items,
+        all_borrow=all_borrow,
+        students_list=students_list,
         form_staff_id=form_staff_id,
         form_name=form_name,
         form_role=form_role,
     )
-
-
-@app.route("/staff/items/<int:item_id>/status", methods=["POST"])
-def staff_update_item_status(item_id):
-    if not current_staff():
-        flash("Staff sign-in required.", "error")
-        return redirect(url_for("staff_portal"))
-
-    db = get_db()
-    school = get_primary_school()
-    action = (request.form.get("action") or "returned").strip()
-    if action == "delete":
-        db.execute("DELETE FROM items WHERE id = ? AND school_id = ?", (item_id, school["id"]))
-        flash("Item removed from board.", "success")
-    elif action in ("open", "claimed", "returned"):
-        db.execute(
-            "UPDATE items SET status = ? WHERE id = ? AND school_id = ?",
-            (action, item_id, school["id"]),
-        )
-        flash(f"Item marked as {action}.", "success")
-    db.commit()
-    return redirect(url_for("staff_portal"))
-
-
-@app.route("/staff/borrow/<int:post_id>/delete", methods=["POST"])
-def staff_delete_borrow(post_id):
-    if not current_staff():
-        flash("Staff sign-in required.", "error")
-        return redirect(url_for("staff_portal"))
-
-    db = get_db()
-    school = get_primary_school()
-    db.execute("DELETE FROM borrow_posts WHERE id = ? AND school_id = ?", (post_id, school["id"]))
-    db.commit()
-    flash("Borrow & Pass On listing deleted.", "success")
-    return redirect(url_for("staff_portal"))
-
-
-@app.route("/staff/students/add", methods=["POST"])
-def staff_add_student():
-    if not current_staff():
-        flash("Staff sign-in required.", "error")
-        return redirect(url_for("staff_portal"))
-
-    db = get_db()
-    school = get_primary_school()
-    admission_no = (request.form.get("admission_no") or "").strip().upper()
-    full_name = (request.form.get("full_name") or "").strip()
-    grade_section = (request.form.get("grade_section") or "").strip()
-    temp_password = (request.form.get("temp_password") or admission_no).strip()
-
-    if not admission_no or not full_name:
-        flash("Admission Number and Full Name are required.", "error")
-        return redirect(url_for("staff_portal"))
-
-    now_iso = datetime.now().strftime("%Y-%m-%d %H:%M")
-    try:
-        db.execute(
-            """
-            INSERT INTO students (
-                school_id, admission_no, full_name, grade_section,
-                password_hash, must_change_password, created_at
-            )
-            VALUES (?, ?, ?, ?, ?, 1, ?)
-            """,
-            (
-                school["id"],
-                admission_no,
-                full_name,
-                grade_section,
-                generate_password_hash(temp_password),
-                now_iso,
-            ),
-        )
-        db.commit()
-        flash(f"Student {full_name} ({admission_no}) added.", "success")
-    except sqlite3.IntegrityError:
-        flash("A student with that Admission Number already exists.", "error")
-
-    return redirect(url_for("staff_portal"))
 
 
 @app.route("/staff/logout", methods=["POST", "GET"])
@@ -999,6 +955,90 @@ def staff_logout():
     session.pop("staff_pk", None)
     flash("Signed out of staff portal.", "success")
     return redirect(url_for("index"))
+
+
+@app.route("/staff/items/<int:item_id>/status", methods=["POST"])
+@require_signed_in
+def staff_update_item_status(item_id):
+    if not current_staff():
+        flash("Staff sign-in required.", "error")
+        return redirect(url_for("staff_portal"))
+    db = get_db()
+    school = get_primary_school()
+    new_status = (request.form.get("status") or "open").strip()
+    if new_status not in ("open", "claimed", "returned"):
+        new_status = "open"
+    db.execute(
+        "UPDATE items SET status = ? WHERE id = ? AND school_id = ?",
+        (new_status, item_id, school["id"]),
+    )
+    db.commit()
+    flash("Item status updated.", "success")
+    return redirect(url_for("staff_portal"))
+
+
+@app.route("/staff/borrow/<int:post_id>/delete", methods=["POST"])
+@require_signed_in
+def staff_delete_borrow(post_id):
+    if not current_staff():
+        flash("Staff sign-in required.", "error")
+        return redirect(url_for("staff_portal"))
+    db = get_db()
+    school = get_primary_school()
+    db.execute(
+        "DELETE FROM borrow_posts WHERE id = ? AND school_id = ?", (post_id, school["id"])
+    )
+    db.commit()
+    flash("Borrow post removed.", "success")
+    return redirect(url_for("staff_portal"))
+
+
+@app.route("/staff/students/add", methods=["POST"])
+@require_signed_in
+def staff_add_student():
+    if not current_staff():
+        flash("Staff sign-in required.", "error")
+        return redirect(url_for("staff_portal"))
+    db = get_db()
+    school = get_primary_school()
+    admission_no = (request.form.get("admission_no") or "").strip().upper()
+    full_name = (request.form.get("full_name") or "").strip()
+    grade_section = (request.form.get("grade_section") or "").strip()
+    temp_password = (request.form.get("password") or DEFAULT_STAFF_PASSCODE).strip()
+
+    if not admission_no or not full_name:
+        flash("Admission Number and Full Name are required.", "error")
+        return redirect(url_for("staff_portal"))
+
+    exists = db.execute(
+        "SELECT id FROM students WHERE school_id = ? AND admission_no = ?",
+        (school["id"], admission_no),
+    ).fetchone()
+    if exists:
+        flash("A student with that Admission Number already exists.", "error")
+        return redirect(url_for("staff_portal"))
+
+    now_iso = datetime.now().strftime("%Y-%m-%d %H:%M")
+    db.execute(
+        """
+        INSERT INTO students (
+            school_id, admission_no, full_name, grade_section,
+            password_hash, must_change_password, created_at
+        )
+        VALUES (?, ?, ?, ?, ?, 1, ?)
+        """,
+        (
+            school["id"],
+            admission_no,
+            full_name,
+            grade_section,
+            generate_password_hash(temp_password),
+            now_iso,
+        ),
+    )
+    db.commit()
+    flash(f"Added student {full_name} ({admission_no}).", "success")
+    return redirect(url_for("staff_portal"))
 
 
 # ---------------------------------------------------------------------------
@@ -1009,4 +1049,4 @@ init_db()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=True)
+    app.run(host="0.0.0.0", port=port, debug=False)

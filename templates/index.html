@@ -158,7 +158,7 @@
       color: var(--error-ink);
     }
 
-    /* Top Sign-In Section */
+    /* Top Sign-In / Continue Section */
     .top-signin-section {
       padding: 28px 0 18px;
     }
@@ -206,6 +206,12 @@
     .role-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .continue-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 16px;
     }
 
@@ -324,7 +330,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 8px;
     }
 
     .stat-box {
@@ -534,6 +540,7 @@
 
     @media (max-width: 920px) {
       .role-grid,
+      .continue-grid,
       .items-grid,
       .form-grid,
       .filter-form {
@@ -548,13 +555,16 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
-      .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); }
+
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); }
     .brand-mark-svg { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }
     .brand-name { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: 0.08em; line-height: 1.05; color: #FDE99B; }
     .brand-school { font-size: 12px; color: rgba(255, 255, 255, 0.88); line-height: 1.25; }
   </style>
 </head>
 <body>
+  {% set is_signed_in = (student_user is not none) or (staff_user is not none) %}
+
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand-group">
@@ -580,11 +590,18 @@
       </div>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="{{ url_for('index') }}" class="nav-link active">Lost &amp; Found</a>
-        <a href="{{ url_for('borrow_board') }}" class="nav-link">Borrow &amp; Pass On</a>
-        <a href="#post-item" class="nav-link">Post Item</a>
+        <a href="{{ url_for('index') }}" class="nav-link active">Home</a>
+        {% if is_signed_in %}
+          <a href="#post-item" class="nav-link">Lost &amp; Found</a>
+          <a href="{{ url_for('borrow_board') }}" class="nav-link">Borrow &amp; Pass On</a>
+        {% endif %}
         <a href="{{ url_for('student_portal') }}" class="nav-link">Student</a>
         <a href="{{ url_for('staff_portal') }}" class="nav-link">Staff</a>
+        {% if student_user %}
+          <a href="{{ url_for('student_logout') }}" class="nav-link">Sign Out</a>
+        {% elif staff_user %}
+          <a href="{{ url_for('staff_logout') }}" class="nav-link">Sign Out</a>
+        {% endif %}
       </nav>
     </div>
   </header>
@@ -600,247 +617,330 @@
       {% endif %}
     {% endwith %}
 
-    <!-- Top Sign-In / Account Selector -->
-    <section class="top-signin-section" aria-label="Sign in">
-      <div class="signin-banner">
-        <div class="signin-top-row">
-          <div>
-            <div class="signin-eyebrow">SIGN IN &bull; {{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
-            <h1 class="signin-title">Pick your account type</h1>
+    {% if not is_signed_in %}
+      <!-- Step 1 (Signed Out): How Would You Like to Sign In? -->
+      <section class="top-signin-section" aria-label="How would you like to sign in">
+        <div class="signin-banner">
+          <div class="signin-top-row">
+            <div>
+              <div class="signin-eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+              <h1 class="signin-title">How would you like to sign in?</h1>
+            </div>
+            <p class="signin-sub">Sign in first to choose Lost &amp; Found, Borrow &amp; Pass On, or your portal.</p>
           </div>
-          <p class="signin-sub">Jump straight into your school portal or go to Lost &amp; Found and Borrow &amp; Pass On below.</p>
-        </div>
 
-        <div class="role-grid">
-          <a href="{{ url_for('student_portal') }}" class="role-option">
-            <span class="role-left">
-              <span class="role-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2547" stroke-width="2">
-                  <circle cx="12" cy="7" r="4" />
-                  <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2" />
-                </svg>
+          <div class="role-grid">
+            <a href="{{ url_for('student_portal') }}" class="role-option">
+              <span class="role-left">
+                <span class="role-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2547" stroke-width="2">
+                    <circle cx="12" cy="7" r="4" />
+                    <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="role-title">Student Sign In</span><br />
+                  <span class="role-sub">Admission No. and password</span>
+                </span>
               </span>
-              <span>
-                <span class="role-title">Student</span><br />
-                <span class="role-sub">School, Admission No. and password</span>
+              <span class="role-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a href="{{ url_for('staff_portal') }}" class="role-option">
+              <span class="role-left">
+                <span class="role-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2547" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="role-title">Staff Sign In</span><br />
+                  <span class="role-sub">Staff ID and password</span>
+                </span>
               </span>
-            </span>
-            <span class="role-arrow" aria-hidden="true">&rarr;</span>
-          </a>
+              <span class="role-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
 
-          <a href="{{ url_for('staff_portal') }}" class="role-option">
-            <span class="role-left">
-              <span class="role-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2547" stroke-width="2">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
+          <div class="signin-footer-note">
+            <span>New staff accounts need the school staff passcode before registering.</span>
+            <span>Lost &amp; Found &amp; Borrow &amp; Pass On unlock right after sign-in</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Campus Activity Overview on First Screen -->
+      <section class="section-block" aria-label="Campus Activity">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+              <h2 class="panel-title">Campus Activity</h2>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.found if stats else 0 }}</div>
+              <div class="stat-label">Found Logged</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.lost if stats else 0 }}</div>
+              <div class="stat-label">Missing Reported</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.returned if stats else 0 }}</div>
+              <div class="stat-label">Claimed / Returned</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.borrow if stats else 0 }}</div>
+              <div class="stat-label">Available to Borrow</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    {% else %}
+      <!-- Step 2 (Signed In): How Would You Like to Continue? -->
+      <section class="top-signin-section" aria-label="How would you like to continue">
+        <div class="signin-banner">
+          <div class="signin-top-row">
+            <div>
+              <div class="signin-eyebrow">
+                SIGNED IN AS {{ student_user['full_name'] or student_user['admission_no'] if student_user else (staff_user['full_name'] or staff_user['staff_id']) }}
+              </div>
+              <h1 class="signin-title">How would you like to continue?</h1>
+            </div>
+            <p class="signin-sub">{{ school['name'] if school else 'Billabong High International School, Noida' }}</p>
+          </div>
+
+          <div class="continue-grid">
+            <a href="#post-item" class="role-option">
+              <span class="role-left">
+                <span class="role-icon" aria-hidden="true">&#128269;</span>
+                <span>
+                  <span class="role-title">Lost &amp; Found</span><br />
+                  <span class="role-sub">Report, search, or claim items</span>
+                </span>
               </span>
-              <span>
-                <span class="role-title">Staff</span><br />
-                <span class="role-sub">Staff ID and password</span>
+              <span class="role-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a href="{{ url_for('borrow_board') }}" class="role-option">
+              <span class="role-left">
+                <span class="role-icon" aria-hidden="true">&#128218;</span>
+                <span>
+                  <span class="role-title">Borrow &amp; Pass On</span><br />
+                  <span class="role-sub">Lend, borrow, or pass on items</span>
+                </span>
               </span>
-            </span>
-            <span class="role-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
+              <span class="role-arrow" aria-hidden="true">&rarr;</span>
+            </a>
 
-        <div class="signin-footer-note">
-          <span>New staff accounts need the school staff passcode before registering.</span>
-          <a href="{{ url_for('borrow_board') }}">Open Borrow &amp; Pass On &rarr;</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Board Overview & Quick Actions -->
-    <section class="section-block">
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
-            <h2 class="panel-title">Campus Activity</h2>
-          </div>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="#post-item" class="btn btn-primary">Report Found / Lost Item</a>
-            <a href="{{ url_for('borrow_board') }}" class="btn btn-secondary">Borrow &amp; Pass On Board</a>
+            <a href="{{ url_for('student_portal') if student_user else url_for('staff_portal') }}" class="role-option">
+              <span class="role-left">
+                <span class="role-icon" aria-hidden="true">&#9881;</span>
+                <span>
+                  <span class="role-title">{{ 'Student Portal' if student_user else 'Staff Portal' }}</span><br />
+                  <span class="role-sub">{{ 'Account & activity' if student_user else 'Moderation & roster' }}</span>
+                </span>
+              </span>
+              <span class="role-arrow" aria-hidden="true">&rarr;</span>
+            </a>
           </div>
         </div>
+      </section>
 
-        <div class="stats-row">
-          <div class="stat-box">
-            <div class="stat-num">{{ stats.found if stats else 0 }}</div>
-            <div class="stat-label">Found Logged</div>
+      <!-- Campus Activity -->
+      <section class="section-block">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+              <h2 class="panel-title">Campus Activity</h2>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <a href="#post-item" class="btn btn-primary">Report Found / Lost Item</a>
+              <a href="{{ url_for('borrow_board') }}" class="btn btn-secondary">Borrow &amp; Pass On Board</a>
+            </div>
           </div>
-          <div class="stat-box">
-            <div class="stat-num">{{ stats.lost if stats else 0 }}</div>
-            <div class="stat-label">Missing Reported</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num">{{ stats.returned if stats else 0 }}</div>
-            <div class="stat-label">Claimed / Returned</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num">{{ stats.borrow if stats else 0 }}</div>
-            <div class="stat-label">Available to Borrow</div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.found if stats else 0 }}</div>
+              <div class="stat-label">Found Logged</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.lost if stats else 0 }}</div>
+              <div class="stat-label">Missing Reported</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.returned if stats else 0 }}</div>
+              <div class="stat-label">Claimed / Returned</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">{{ stats.borrow if stats else 0 }}</div>
+              <div class="stat-label">Available to Borrow</div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Post a Found or Lost Item -->
-    <section id="post-item" class="section-block">
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="eyebrow">Lost &amp; Found Desk</div>
-            <h2 class="panel-title">Post a Found or Lost Item</h2>
+      <!-- Post a Found or Lost Item -->
+      <section id="post-item" class="section-block">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Lost &amp; Found Desk</div>
+              <h2 class="panel-title">Post a Found or Lost Item</h2>
+            </div>
           </div>
-        </div>
 
-        <form action="{{ url_for('create_item') }}" method="POST" enctype="multipart/form-data" class="form-grid">
-          <div class="field">
-            <label for="kind">Entry Type</label>
-            <select id="kind" name="kind">
-              <option value="found">Found Item</option>
-              <option value="lost">Lost Item Report</option>
+          <form action="{{ url_for('create_item') }}" method="POST" enctype="multipart/form-data" class="form-grid">
+            <div class="field">
+              <label for="kind">Entry Type</label>
+              <select id="kind" name="kind">
+                <option value="found">Found Item</option>
+                <option value="lost">Lost Item Report</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="title">Item Name</label>
+              <input id="title" name="title" type="text" placeholder="e.g. Water bottle, calculator, blazer" required />
+            </div>
+
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                <option value="Books & Study">Books &amp; Study</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Water Bottles & Lunch">Water Bottles &amp; Lunch</option>
+                <option value="Uniform & Apparel">Uniform &amp; Apparel</option>
+                <option value="ID & Keys">ID &amp; Keys</option>
+                <option value="Sports & Bags">Sports &amp; Bags</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="location">Location on Campus</label>
+              <input id="location" name="location" type="text" placeholder="e.g. Library, Atrium, Sports Field" />
+            </div>
+
+            <div class="field">
+              <label for="date_reported">Date</label>
+              <input id="date_reported" name="date_reported" type="date" />
+            </div>
+
+            <div class="field">
+              <label for="image">Photo (Optional)</label>
+              <input id="image" name="image" type="file" accept="image/*" />
+            </div>
+
+            <div class="field">
+              <label for="reporter_name">Your Name</label>
+              <input id="reporter_name" name="reporter_name" type="text" placeholder="Student or staff name" />
+            </div>
+
+            <div class="field">
+              <label for="reporter_contact">Contact / Class</label>
+              <input id="reporter_contact" name="reporter_contact" type="text" placeholder="Grade &amp; section or email" />
+            </div>
+
+            <div class="field">
+              <label for="description">Details / Identifying Marks</label>
+              <input id="description" name="description" type="text" placeholder="Color, brand, or distinguishing marks" />
+            </div>
+
+            <div class="field span-3">
+              <button type="submit" class="btn btn-primary">Publish to Lost &amp; Found Board</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Lost & Found Listings -->
+      <section id="board-listings" class="section-block">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="eyebrow">Active School Board</div>
+              <h2 class="panel-title">Lost &amp; Found Listings</h2>
+            </div>
+          </div>
+
+          <form action="{{ url_for('index') }}" method="GET" class="filter-form">
+            <input type="text" name="q" value="{{ q or '' }}" placeholder="Search items, locations, or details..." aria-label="Search items" />
+            <select name="kind" aria-label="Filter by entry type">
+              <option value="">All Types</option>
+              <option value="found" {% if selected_kind == 'found' %}selected{% endif %}>Found Items</option>
+              <option value="lost" {% if selected_kind == 'lost' %}selected{% endif %}>Lost Reports</option>
             </select>
-          </div>
-
-          <div class="field">
-            <label for="title">Item Name</label>
-            <input id="title" name="title" type="text" placeholder="e.g. Water bottle, calculator, blazer" required />
-          </div>
-
-          <div class="field">
-            <label for="category">Category</label>
-            <select id="category" name="category">
-              <option value="Books & Study">Books &amp; Study</option>
-              <option value="Electronics">Electronics</option>
-              <option value="Water Bottles & Lunch">Water Bottles &amp; Lunch</option>
-              <option value="Uniform & Apparel">Uniform &amp; Apparel</option>
-              <option value="ID & Keys">ID &amp; Keys</option>
-              <option value="Sports & Bags">Sports &amp; Bags</option>
-              <option value="Other">Other</option>
+            <select name="category" aria-label="Filter by category">
+              <option value="">All Categories</option>
+              {% for cat in ['Books & Study', 'Electronics', 'Water Bottles & Lunch', 'Uniform & Apparel', 'ID & Keys', 'Sports & Bags', 'Other'] %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
             </select>
-          </div>
+            <select name="status" aria-label="Filter by status">
+              <option value="">All Statuses</option>
+              <option value="open" {% if selected_status == 'open' %}selected{% endif %}>Open</option>
+              <option value="claimed" {% if selected_status == 'claimed' %}selected{% endif %}>Claimed</option>
+              <option value="returned" {% if selected_status == 'returned' %}selected{% endif %}>Returned</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filter</button>
+          </form>
 
-          <div class="field">
-            <label for="location">Location on Campus</label>
-            <input id="location" name="location" type="text" placeholder="e.g. Library, Atrium, Sports Field" />
-          </div>
+          {% if items and items|length > 0 %}
+            <div class="items-grid">
+              {% for item in items %}
+                <article class="item-card">
+                  <div>
+                    {% if item['image_url'] %}
+                      <img src="{{ item['image_url'] }}" alt="{{ item['title'] }}" class="item-img" />
+                    {% endif %}
+                    <div class="badge-row" style="margin-top: 10px;">
+                      <span class="badge {% if item['kind'] == 'lost' %}lost{% endif %}">{{ item['kind'] }}</span>
+                      <span class="badge">{{ item['category'] }}</span>
+                      <span class="badge {{ item['status'] }}">{{ item['status'] }}</span>
+                    </div>
+                    <h3 class="item-title">{{ item['title'] }}</h3>
+                    {% if item['description'] %}
+                      <p class="item-desc">{{ item['description'] }}</p>
+                    {% endif %}
+                    <div class="item-meta">
+                      {% if item['location'] %}<div><strong>Location:</strong> {{ item['location'] }}</div>{% endif %}
+                      <div><strong>Date:</strong> {{ item['date_reported'] }}</div>
+                      {% if item['reporter_name'] %}<div><strong>Posted by:</strong> {{ item['reporter_name'] }}</div>{% endif %}
+                    </div>
+                  </div>
 
-          <div class="field">
-            <label for="date_reported">Date</label>
-            <input id="date_reported" name="date_reported" type="date" />
-          </div>
-
-          <div class="field">
-            <label for="image">Photo (Optional)</label>
-            <input id="image" name="image" type="file" accept="image/*" />
-          </div>
-
-          <div class="field">
-            <label for="reporter_name">Your Name</label>
-            <input id="reporter_name" name="reporter_name" type="text" placeholder="Student or staff name" />
-          </div>
-
-          <div class="field">
-            <label for="reporter_contact">Contact / Class</label>
-            <input id="reporter_contact" name="reporter_contact" type="text" placeholder="Grade &amp; section or email" />
-          </div>
-
-          <div class="field">
-            <label for="description">Details / Identifying Marks</label>
-            <input id="description" name="description" type="text" placeholder="Color, brand, or distinguishing marks" />
-          </div>
-
-          <div class="field span-3">
-            <button type="submit" class="btn btn-primary">Publish to Lost &amp; Found Board</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- Lost & Found Listings -->
-    <section class="section-block">
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <div class="eyebrow">Active School Board</div>
-            <h2 class="panel-title">Lost &amp; Found Listings</h2>
-          </div>
+                  {% if item['status'] == 'open' %}
+                    <form action="{{ url_for('claim_item', item_id=item['id']) }}" method="POST" class="claim-box">
+                      <input type="text" name="claimant_name" placeholder="Your name to claim" required />
+                      <input type="text" name="claimant_admission" placeholder="Admission no. / class" />
+                      <button type="submit" class="btn btn-outline">Submit Claim</button>
+                    </form>
+                  {% elif item['claimant_name'] %}
+                    <div class="item-meta" style="border-top: 1px solid rgba(15, 37, 71, 0.15); padding-top: 8px;">
+                      <strong>Claimed by:</strong> {{ item['claimant_name'] }}
+                    </div>
+                  {% endif %}
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <strong>No items posted yet.</strong><br />
+              Use the form above to report a found or lost item at {{ school['name'] if school else 'Billabong High International School, Noida' }}.
+            </div>
+          {% endif %}
         </div>
-
-        <form action="{{ url_for('index') }}" method="GET" class="filter-form">
-          <input type="text" name="q" value="{{ q or '' }}" placeholder="Search items, locations, or details..." aria-label="Search items" />
-          <select name="kind" aria-label="Filter by entry type">
-            <option value="">All Types</option>
-            <option value="found" {% if selected_kind == 'found' %}selected{% endif %}>Found Items</option>
-            <option value="lost" {% if selected_kind == 'lost' %}selected{% endif %}>Lost Reports</option>
-          </select>
-          <select name="category" aria-label="Filter by category">
-            <option value="">All Categories</option>
-            {% for cat in ['Books & Study', 'Electronics', 'Water Bottles & Lunch', 'Uniform & Apparel', 'ID & Keys', 'Sports & Bags', 'Other'] %}
-              <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
-            {% endfor %}
-          </select>
-          <select name="status" aria-label="Filter by status">
-            <option value="">All Statuses</option>
-            <option value="open" {% if selected_status == 'open' %}selected{% endif %}>Open</option>
-            <option value="claimed" {% if selected_status == 'claimed' %}selected{% endif %}>Claimed</option>
-            <option value="returned" {% if selected_status == 'returned' %}selected{% endif %}>Returned</option>
-          </select>
-          <button type="submit" class="btn btn-secondary">Filter</button>
-        </form>
-
-        {% if items and items|length > 0 %}
-          <div class="items-grid">
-            {% for item in items %}
-              <article class="item-card">
-                <div>
-                  {% if item['image_url'] %}
-                    <img src="{{ item['image_url'] }}" alt="{{ item['title'] }}" class="item-img" />
-                  {% endif %}
-                  <div class="badge-row" style="margin-top: 10px;">
-                    <span class="badge {% if item['kind'] == 'lost' %}lost{% endif %}">{{ item['kind'] }}</span>
-                    <span class="badge">{{ item['category'] }}</span>
-                    <span class="badge {{ item['status'] }}">{{ item['status'] }}</span>
-                  </div>
-                  <h3 class="item-title">{{ item['title'] }}</h3>
-                  {% if item['description'] %}
-                    <p class="item-desc">{{ item['description'] }}</p>
-                  {% endif %}
-                  <div class="item-meta">
-                    {% if item['location'] %}<div><strong>Location:</strong> {{ item['location'] }}</div>{% endif %}
-                    <div><strong>Date:</strong> {{ item['date_reported'] }}</div>
-                    {% if item['reporter_name'] %}<div><strong>Posted by:</strong> {{ item['reporter_name'] }}</div>{% endif %}
-                  </div>
-                </div>
-
-                {% if item['status'] == 'open' %}
-                  <form action="{{ url_for('claim_item', item_id=item['id']) }}" method="POST" class="claim-box">
-                    <input type="text" name="claimant_name" placeholder="Your name to claim" required />
-                    <input type="text" name="claimant_admission" placeholder="Admission no. / class" />
-                    <button type="submit" class="btn btn-outline">Submit Claim</button>
-                  </form>
-                {% elif item['claimant_name'] %}
-                  <div class="item-meta" style="border-top: 1px solid rgba(15, 37, 71, 0.15); padding-top: 8px;">
-                    <strong>Claimed by:</strong> {{ item['claimant_name'] }}
-                  </div>
-                {% endif %}
-              </article>
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="empty-state">
-            <strong>No items posted yet.</strong><br />
-            Use the form above to report a found or lost item at {{ school['name'] if school else 'Billabong High International School, Noida' }}.
-          </div>
-        {% endif %}
-      </div>
-    </section>
+      </section>
+    {% endif %}
   </main>
 
   <footer class="footer">
