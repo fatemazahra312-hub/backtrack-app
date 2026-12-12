@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-canvas: #F5E8AA;
+      --bg-canvas: #D8EBFF;
       --bg-grid: rgba(15, 37, 71, 0.06);
       --navy: #0F2547;
       --navy-deep: #091830;
@@ -408,7 +408,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="{{ url_for('index') }}" class="brand">
-        <span class="brand-mark">B</span>
+        <img src="{{ url_for('static', filename='logo-mark.png') }}" alt="BACKTRACK logo" width="38" height="38" style="display:block;border:1.5px solid #D9A726;object-fit:cover;" />
         <span>
           <span class="brand-name">BACKTRACK</span><br />
           <span class="brand-school">{{ school['name'] if school else 'Billabong High International School, Noida' }}</span>
@@ -713,3 +713,4 @@
   </script>
 </body>
 </html>
+
