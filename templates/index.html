@@ -1,1523 +1,841 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if school %}{{ school.name }} - BACKTRACK{% else %}BACKTRACK - School Lost &amp; Found &amp; Borrow{% endif %}</title>
-    <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#0F2547">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="BACKTRACK">
-    <link rel="apple-touch-icon" sizes="192x192" href="/static/icon-192.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-baby-blue: #E6F2FF;
-            --bg-baby-light: #F2F8FF;
-            --card-white: #FFFFFF;
-            --navy-deep: #0F2547;
-            --navy-hover: #1A365D;
-            --butter-yellow: #F5E8AA;
-            --butter-yellow-hover: #EAD784;
-            --butter-soft: #FAF3D2;
-            --text-navy: #0F2547;
-            --text-muted: #475569;
-            --border-navy: #0F2547;
-            --border-blue: #93C5FD;
-            --found-bg: #DCFCE7;
-            --found-text: #166534;
-            --lost-bg: #FEE2E2;
-            --lost-text: #991B1B;
-            --claimed-bg: #F1F5F9;
-            --claimed-text: #475569;
-            --font-display: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
-            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            border-radius: 0 !important;
-            font-family: var(--font-body);
-        }
-
-        body {
-            background-color: var(--bg-baby-blue);
-            background-image:
-                linear-gradient(to right, rgba(15, 37, 71, 0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(15, 37, 71, 0.04) 1px, transparent 1px);
-            background-size: 28px 28px;
-            color: var(--text-navy);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-
-        header {
-            background-color: var(--navy-deep);
-            color: #FFFFFF;
-            padding: 1.05rem 2rem;
-            border-bottom: 4px solid var(--butter-yellow);
-            position: relative;
-            z-index: 10;
-        }
-
-        .nav-inner {
-            max-width: 1120px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .brand-group {
-            display: flex;
-            align-items: center;
-            gap: 0.9rem;
-            flex-wrap: wrap;
-        }
-
-        .logo-lockup {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            text-decoration: none;
-        }
-
-        .logo-wordmark {
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 1.8rem;
-            letter-spacing: 0.04em;
-            line-height: 1;
-            display: flex;
-            align-items: center;
-        }
-
-        .logo-wordmark .back {
-            color: #FFFFFF;
-        }
-
-        .logo-wordmark .track {
-            color: var(--butter-yellow);
-        }
-
-        .school-pill {
-            background: var(--butter-yellow);
-            color: var(--navy-deep);
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 0.28rem 0.7rem;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .header-select {
-            background-color: var(--navy-hover);
-            color: #FFFFFF;
-            border: 1.5px solid var(--butter-yellow);
-            padding: 0.54rem 0.85rem;
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background-color: var(--butter-yellow);
-            color: var(--navy-deep);
-            font-weight: 800;
-            border: 2px solid var(--navy-deep);
-            padding: 0.62rem 1.25rem;
-            cursor: pointer;
-            font-size: 0.88rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
-            text-decoration: none;
-            display: inline-block;
-            box-shadow: 3px 3px 0 var(--navy-deep);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--butter-yellow-hover);
-            transform: translate(-1px, -1px);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-        }
-
-        .btn-staff {
-            background-color: transparent;
-            color: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.55);
-            padding: 0.56rem 0.95rem;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            transition: all 0.12s ease;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .btn-staff:hover {
-            background-color: rgba(255, 255, 255, 0.12);
-            border-color: var(--butter-yellow);
-            color: var(--butter-yellow);
-        }
-
-        .btn-staff.logged-in {
-            background-color: var(--butter-soft);
-            border-color: var(--butter-yellow);
-            color: var(--navy-deep);
-        }
-
-        .btn-navy-outline {
-            background-color: var(--card-white);
-            color: var(--navy-deep);
-            border: 2px solid var(--navy-deep);
-            padding: 0.58rem 1.05rem;
-            font-size: 0.85rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .btn-navy-outline:hover {
-            background-color: var(--bg-baby-light);
-        }
-
-        .btn-yellow-solid {
-            background-color: var(--navy-deep);
-            color: var(--butter-yellow);
-            border: 2px solid var(--navy-deep);
-            padding: 0.62rem 1.2rem;
-            font-size: 0.86rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            text-decoration: none;
-            display: inline-block;
-            box-shadow: 3px 3px 0 var(--navy-deep);
-        }
-
-        .btn-yellow-solid:hover {
-            background-color: var(--navy-hover);
-        }
-
-        main {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem 3.5rem;
-        }
-
-        .window-choice-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        @media (max-width: 820px) {
-            .window-choice-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .window-card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            border-top: 8px solid var(--navy-deep);
-            box-shadow: 6px 6px 0 var(--navy-deep);
-            padding: 1.75rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 1.25rem;
-        }
-
-        .window-card.borrow-theme {
-            border-top-color: var(--butter-yellow);
-            background: var(--butter-soft);
-        }
-
-        .window-tag {
-            display: inline-block;
-            font-size: 0.74rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            background: var(--navy-deep);
-            color: var(--butter-yellow);
-            padding: 0.22rem 0.6rem;
-            margin-bottom: 0.65rem;
-        }
-
-        .window-card h1, .window-card h2 {
-            font-family: var(--font-display);
-            font-size: 1.85rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            margin-bottom: 0.45rem;
-        }
-
-        .window-card p {
-            color: var(--text-muted);
-            font-size: 0.94rem;
-            margin-bottom: 0.9rem;
-        }
-
-        .window-bullets {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--text-navy);
-        }
-
-        .window-bullets li::before {
-            content: "+ ";
-            color: var(--navy-deep);
-            font-weight: 800;
-        }
-
-        .window-card-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.7rem;
-            align-items: center;
-        }
-
-        .home-secondary {
-            display: grid;
-            grid-template-columns: 1.35fr 1fr;
-            gap: 1.5rem;
-            margin-bottom: 2.25rem;
-        }
-
-        @media (max-width: 820px) {
-            .home-secondary {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .stats-panel {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .stats-panel h3 {
-            font-family: var(--font-display);
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-        }
-
-        .stats-bar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            border: 2px solid var(--navy-deep);
-            background: var(--bg-baby-light);
-        }
-
-        @media (max-width: 560px) {
-            .stats-bar {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        .stat-cell {
-            padding: 0.8rem 0.85rem;
-            border-right: 2px solid var(--navy-deep);
-        }
-
-        .stat-cell:last-child {
-            border-right: none;
-        }
-
-        .stat-num {
-            display: block;
-            font-family: var(--font-display);
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            line-height: 1.1;
-        }
-
-        .stat-label {
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--text-muted);
-        }
-
-        .access-panel {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-            padding: 1.5rem;
-        }
-
-        .access-panel h3 {
-            font-family: var(--font-display);
-            font-size: 1.35rem;
-            font-weight: 700;
-            margin-bottom: 0.9rem;
-            color: var(--navy-deep);
-        }
-
-        .role-tiles {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.85rem;
-        }
-
-        @media (max-width: 520px) {
-            .role-tiles {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .role-tile {
-            background: var(--bg-baby-light);
-            border: 2px solid var(--navy-deep);
-            padding: 0.95rem 1rem;
-            text-decoration: none;
-            color: var(--navy-deep);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            transition: background 0.12s ease;
-        }
-
-        .role-tile:hover {
-            background: var(--butter-soft);
-        }
-
-        .role-tile-label {
-            display: block;
-            font-size: 0.98rem;
-            font-weight: 800;
-            color: var(--navy-deep);
-        }
-
-        .role-tile-sub {
-            display: block;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-        }
-
-        .role-arrow {
-            font-weight: 800;
-            font-size: 1.15rem;
-            color: var(--navy-deep);
-        }
-
-        .section-block {
-            margin-bottom: 2.25rem;
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            margin-bottom: 1rem;
-            border-bottom: 2px solid var(--navy-deep);
-            padding-bottom: 0.45rem;
-        }
-
-        .section-header h2 {
-            font-family: var(--font-display);
-            font-size: 1.4rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            color: var(--navy-deep);
-        }
-
-        .section-header span {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .schools-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.25rem;
-        }
-
-        .school-card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-            padding: 1.25rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .school-card h3 {
-            font-family: var(--font-display);
-            font-size: 1.22rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            margin-bottom: 0.45rem;
-        }
-
-        .school-counts {
-            display: flex;
-            gap: 0.45rem;
-            flex-wrap: wrap;
-        }
-
-        .mini-tag {
-            font-size: 0.74rem;
-            font-weight: 700;
-            padding: 0.2rem 0.5rem;
-            border: 1px solid var(--navy-deep);
-            background: var(--bg-baby-light);
-            color: var(--navy-deep);
-        }
-
-        .mini-tag.yellow {
-            background: var(--butter-soft);
-        }
-
-        .school-card-links {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.55rem;
-        }
-
-        .school-card-link {
-            display: inline-block;
-            text-align: center;
-            background: var(--navy-deep);
-            color: var(--butter-yellow);
-            font-weight: 700;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            padding: 0.55rem 0.65rem;
-            text-decoration: none;
-            border: 1.5px solid var(--navy-deep);
-        }
-
-        .school-card-link:hover {
-            background: var(--navy-hover);
-        }
-
-        .school-card-link.borrow-btn {
-            background: var(--butter-yellow);
-            color: var(--navy-deep);
-        }
-
-        .school-card-link.borrow-btn:hover {
-            background: var(--butter-yellow-hover);
-        }
-
-        .info-banner {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            border-left: 8px solid var(--butter-yellow);
-            padding: 0.95rem 1.2rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-        }
-
-        .info-banner strong {
-            color: var(--navy-deep);
-        }
-
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            margin-bottom: 1.75rem;
-            background: var(--card-white);
-            padding: 1rem;
-            border: 2px solid var(--navy-deep);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-        }
-
-        .controls input, .controls select {
-            padding: 0.65rem 0.9rem;
-            border: 1.5px solid var(--navy-deep);
-            font-size: 0.94rem;
-            color: var(--text-navy);
-            background: var(--bg-baby-light);
-        }
-
-        .controls input:focus, .controls select:focus {
-            outline: 2px solid var(--butter-yellow);
-            outline-offset: -2px;
-            background: #FFFFFF;
-        }
-
-        .controls input {
-            flex: 1 1 260px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-            gap: 1.35rem;
-        }
-
-        .card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 4px 4px 0 var(--navy-deep);
-            transition: transform 0.12s ease, box-shadow 0.12s ease;
-        }
-
-        .card:hover {
-            transform: translate(-2px, -2px);
-            box-shadow: 6px 6px 0 var(--navy-deep);
-        }
-
-        .card-image-wrap {
-            width: 100%;
-            height: 195px;
-            background: var(--bg-baby-blue);
-            border-bottom: 2px solid var(--navy-deep);
-            position: relative;
-            overflow: hidden;
-            cursor: zoom-in;
-        }
-
-        .card-image-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .staff-photo-tag {
-            position: absolute;
-            bottom: 8px;
-            left: 8px;
-            background: var(--navy-deep);
-            color: var(--butter-yellow);
-            border: 1px solid var(--butter-yellow);
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            padding: 0.2rem 0.55rem;
-        }
-
-        .card-body {
-            padding: 1.25rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.75rem;
-        }
-
-        .badge {
-            font-size: 0.74rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            padding: 0.22rem 0.55rem;
-            border: 1px solid var(--navy-deep);
-            letter-spacing: 0.04em;
-        }
-
-        .badge-found {
-            background: var(--found-bg);
-            color: var(--found-text);
-        }
-
-        .badge-lost {
-            background: var(--lost-bg);
-            color: var(--lost-text);
-        }
-
-        .badge-claimed {
-            background: var(--claimed-bg);
-            color: var(--claimed-text);
-        }
-
-        .card-date {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .card h3 {
-            font-family: var(--font-display);
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-            color: var(--navy-deep);
-        }
-
-        .card-meta {
-            font-size: 0.86rem;
-            color: var(--text-muted);
-            margin-bottom: 0.7rem;
-            font-weight: 600;
-        }
-
-        .card-desc {
-            font-size: 0.92rem;
-            color: var(--text-navy);
-            margin-bottom: 1.1rem;
-            flex: 1;
-        }
-
-        .card-footer {
-            border-top: 2px solid var(--navy-deep);
-            padding: 0.85rem 1.25rem;
-            background: var(--bg-baby-light);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.84rem;
-            gap: 0.5rem;
-        }
-
-        .card-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
-        }
-
-        .btn-claim {
-            background: var(--butter-yellow);
-            color: var(--navy-deep);
-            border: 1.5px solid var(--navy-deep);
-            padding: 0.38rem 0.75rem;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            white-space: nowrap;
-            text-decoration: none;
-        }
-
-        .btn-claim:hover {
-            background: var(--butter-yellow-hover);
-        }
-
-        .btn-delete {
-            background: #FEE2E2;
-            color: #991B1B;
-            border: 1.5px solid #991B1B;
-            padding: 0.38rem 0.65rem;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .btn-delete:hover {
-            background: #FECACA;
-        }
-
-        .pickup-note {
-            color: var(--navy-deep);
-            background: var(--butter-soft);
-            border: 1.5px solid var(--navy-deep);
-            padding: 0.2rem 0.55rem;
-            font-weight: 700;
-            font-size: 0.78rem;
-        }
-
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 37, 71, 0.7);
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-            z-index: 50;
-        }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
-
-        .modal {
-            background: var(--card-white);
-            width: 100%;
-            max-width: 490px;
-            max-height: 92vh;
-            overflow-y: auto;
-            padding: 1.75rem;
-            border: 2px solid var(--navy-deep);
-            border-top: 8px solid var(--butter-yellow);
-            box-shadow: 8px 8px 0 var(--navy-deep);
-        }
-
-        .modal h2 {
-            font-family: var(--font-display);
-            color: var(--navy-deep);
-            font-size: 1.45rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-        }
-
-        .modal p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 0.86rem;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-            color: var(--navy-deep);
-        }
-
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 0.62rem 0.75rem;
-            border: 1.5px solid var(--navy-deep);
-            font-size: 0.94rem;
-            background: var(--bg-baby-light);
-            color: var(--text-navy);
-        }
-
-        .upload-box {
-            border: 2px dashed var(--navy-deep);
-            padding: 0.9rem;
-            background: var(--bg-baby-blue);
-        }
-
-        .upload-box input[type="file"] {
-            background: transparent;
-            border: none;
-            padding: 0;
-            font-size: 0.88rem;
-        }
-
-        .upload-preview {
-            margin-top: 0.75rem;
-            display: none;
-        }
-
-        .upload-preview img {
-            width: 100%;
-            max-height: 170px;
-            object-fit: cover;
-            border: 1.5px solid var(--navy-deep);
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.75rem;
-            margin-top: 1.35rem;
-        }
-
-        .btn-cancel {
-            background: #FFFFFF;
-            border: 1.5px solid var(--navy-deep);
-            padding: 0.6rem 1.05rem;
-            cursor: pointer;
-            color: var(--navy-deep);
-            font-weight: 700;
-        }
-
-        .lightbox-img {
-            max-width: 92vw;
-            max-height: 86vh;
-            border: 3px solid var(--butter-yellow);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-        }
-
-        .not-found-card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            box-shadow: 6px 6px 0 var(--navy-deep);
-            padding: 2rem;
-            max-width: 540px;
-            margin: 2rem auto;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BACKTRACK — {{ school['name'] if school else 'Billabong High International School, Noida' }}</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0F2547" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #D8EBFF;
+      --bg-grid: rgba(15, 37, 71, 0.06);
+      --navy: #0F2547;
+      --navy-deep: #091830;
+      --ice: #EFF7FF;
+      --ice-border: #B8D7F8;
+      --gold: #D9A726;
+      --gold-soft: #FDE99B;
+      --white: #FFFFFF;
+      --ink: #0F2547;
+      --muted: #4A5D7A;
+      --success-bg: #E6F6EC;
+      --success-ink: #135E33;
+      --error-bg: #FDECEC;
+      --error-ink: #8E1D1D;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--navy);
+      color: var(--white);
+      border-bottom: 2px solid var(--navy-deep);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 66px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--white);
+    }
+
+    .brand-logo-svg {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 700;
+      font-size: 21px;
+      letter-spacing: 0.05em;
+      line-height: 1.05;
+    }
+
+    .brand-school {
+      font-size: 12px;
+      color: var(--gold-soft);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border-color: var(--bg-canvas);
+    }
+
+    /* Flash Messages */
+    .flash-wrap {
+      margin-top: 16px;
+    }
+
+    .flash {
+      padding: 12px 16px;
+      border: 2px solid var(--navy);
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .flash.success {
+      background: var(--success-bg);
+      color: var(--success-ink);
+    }
+
+    .flash.error {
+      background: var(--error-bg);
+      color: var(--error-ink);
+    }
+
+    /* Top Sign-In Section */
+    .top-signin-section {
+      padding: 28px 0 18px;
+    }
+
+    .signin-banner {
+      background: var(--navy);
+      color: var(--white);
+      border: 2px solid var(--navy-deep);
+      box-shadow: 8px 8px 0 var(--gold-soft);
+      padding: 28px;
+    }
+
+    .signin-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .signin-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+    }
+
+    .signin-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: clamp(28px, 3.6vw, 38px);
+      line-height: 1.12;
+      color: var(--white);
+      margin: 0;
+    }
+
+    .signin-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.84);
+      margin: 0;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .role-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--white);
+      color: var(--navy);
+      text-decoration: none;
+      padding: 16px 18px;
+      border: 2px solid var(--white);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .role-option:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .role-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .role-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--ice);
+      border: 1.5px solid var(--navy);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .role-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .role-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .role-arrow {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .signin-footer-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .signin-footer-note a {
+      color: var(--gold-soft);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* Quick Board Strip */
+    .section-block {
+      margin-bottom: 26px;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 2px solid var(--navy);
+      box-shadow: 6px 6px 0 var(--navy);
+      padding: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(15, 37, 71, 0.16);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .panel-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 26px;
+      margin: 0;
+      color: var(--navy);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--ice);
+      border: 1px solid var(--ice-border);
+      padding: 14px;
+    }
+
+    .stat-num {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 2px solid var(--navy);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-deep);
+    }
+
+    .btn-secondary {
+      background: var(--ice);
+      color: var(--navy);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-canvas);
+    }
+
+    /* Post Item Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.span-3 {
+      grid-column: span 3;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="file"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--navy);
+      background: var(--white);
+      border: 1.5px solid var(--navy);
+    }
+
+    /* Filter & Listings */
+    .filter-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .item-card {
+      border: 1.5px solid var(--navy);
+      background: var(--white);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border: 1px solid var(--navy);
+      background: var(--ice);
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border: 1px solid var(--navy);
+      background: var(--ice);
+      color: var(--navy);
+    }
+
+    .badge.lost {
+      background: var(--gold-soft);
+    }
+
+    .badge.claimed,
+    .badge.returned {
+      background: var(--success-bg);
+      color: var(--success-ink);
+      border-color: var(--success-ink);
+    }
+
+    .item-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 20px;
+      margin: 0 0 6px;
+      color: var(--navy);
+    }
+
+    .item-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--navy);
+    }
+
+    .claim-box {
+      border-top: 1px dashed rgba(15, 37, 71, 0.25);
+      padding-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .empty-state {
+      background: var(--ice);
+      border: 1.5px dashed var(--navy);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--navy);
+    }
+
+    .footer {
+      background: var(--navy);
+      color: var(--white);
+      padding: 20px 0;
+      margin-top: 36px;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 920px) {
+      .role-grid,
+      .items-grid,
+      .form-grid,
+      .filter-form {
+        grid-template-columns: 1fr;
+      }
+
+      .field.span-3 {
+        grid-column: span 1;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
 </head>
-<body {% if school %}data-school-slug="{{ school.slug }}" data-school-name="{{ school.name }}"{% endif %}>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <svg class="brand-logo-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" fill="#D8EBFF" stroke="#D9A726" stroke-width="2" />
+          <path d="M11 26V13H21C24.3 13 26.5 14.8 26.5 17.4C26.5 19.3 25.3 20.6 23.4 21.1C25.6 21.6 27 23.1 27 25.3C27 28.2 24.5 30 20.8 30H11V26Z" fill="#0F2547" />
+          <circle cx="29" cy="11" r="3.5" fill="#D9A726" />
+        </svg>
+        <span>
+          <span class="brand-name">BACKTRACK</span><br />
+          <span class="brand-school">{{ school['name'] if school else 'Billabong High International School, Noida' }}</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{{ url_for('index') }}" class="nav-link active">Lost &amp; Found</a>
+        <a href="{{ url_for('borrow_board') }}" class="nav-link">Borrow &amp; Pass On</a>
+        <a href="#post-item" class="nav-link">Post Item</a>
+        <a href="{{ url_for('student_portal') }}" class="nav-link">Student</a>
+        <a href="{{ url_for('staff_portal') }}" class="nav-link">Staff</a>
+      </nav>
+    </div>
+  </header>
 
-<header>
-    <div class="nav-inner">
-        <div class="brand-group">
-            <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
-                <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
-                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
-                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <path d="M10 34H22C24.5 34 26.8 33 28.4 31.3"
-                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
-                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <rect x="28.5" y="28.5" width="8" height="8" fill="#F5E8AA"/>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Top Sign-In / Account Selector -->
+    <section class="top-signin-section" aria-label="Sign in">
+      <div class="signin-banner">
+        <div class="signin-top-row">
+          <div>
+            <div class="signin-eyebrow">SIGN IN &bull; {{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+            <h1 class="signin-title">Pick your account type</h1>
+          </div>
+          <p class="signin-sub">Jump straight into your school portal or go to Lost &amp; Found and Borrow &amp; Pass On below.</p>
+        </div>
+
+        <div class="role-grid">
+          <a href="{{ url_for('student_portal') }}" class="role-option">
+            <span class="role-left">
+              <span class="role-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2547" stroke-width="2">
+                  <circle cx="12" cy="7" r="4" />
+                  <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2" />
                 </svg>
-                <div class="logo-wordmark">
-                    <span class="back">BACK</span><span class="track">TRACK</span>
-                </div>
-            </a>
-            {% if school %}
-                <span class="school-pill">{{ school.name }}</span>
-            {% endif %}
+              </span>
+              <span>
+                <span class="role-title">Student</span><br />
+                <span class="role-sub">School, Admission No. and password</span>
+              </span>
+            </span>
+            <span class="role-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="{{ url_for('staff_portal') }}" class="role-option">
+            <span class="role-left">
+              <span class="role-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2547" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+              <span>
+                <span class="role-title">Staff</span><br />
+                <span class="role-sub">Staff ID and password</span>
+              </span>
+            </span>
+            <span class="role-arrow" aria-hidden="true">&rarr;</span>
+          </a>
         </div>
 
-        {% if school %}
-        <div class="header-actions">
-            <a href="/s/{{ school.slug }}/borrow" class="btn-staff">Borrow &amp; Pass On</a>
-            <select class="header-select" id="headerSchoolSelect" aria-label="Switch School">
-                {% for s in schools %}
-                    <option value="{{ s.slug }}" {% if s.slug == school.slug %}selected{% endif %}>{{ s.name }}</option>
-                {% endfor %}
+        <div class="signin-footer-note">
+          <span>New staff accounts need the school staff passcode before registering.</span>
+          <a href="{{ url_for('borrow_board') }}">Open Borrow &amp; Pass On &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Board Overview & Quick Actions -->
+    <section class="section-block">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+            <h2 class="panel-title">Campus Activity</h2>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="#post-item" class="btn btn-primary">Report Found / Lost Item</a>
+            <a href="{{ url_for('borrow_board') }}" class="btn btn-secondary">Borrow &amp; Pass On Board</a>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num">{{ stats.found if stats else 0 }}</div>
+            <div class="stat-label">Found Logged</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">{{ stats.lost if stats else 0 }}</div>
+            <div class="stat-label">Missing Reported</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">{{ stats.returned if stats else 0 }}</div>
+            <div class="stat-label">Claimed / Returned</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">{{ stats.borrow if stats else 0 }}</div>
+            <div class="stat-label">Available to Borrow</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Post a Found or Lost Item -->
+    <section id="post-item" class="section-block">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Lost &amp; Found Desk</div>
+            <h2 class="panel-title">Post a Found or Lost Item</h2>
+          </div>
+        </div>
+
+        <form action="{{ url_for('create_item') }}" method="POST" enctype="multipart/form-data" class="form-grid">
+          <div class="field">
+            <label for="kind">Entry Type</label>
+            <select id="kind" name="kind">
+              <option value="found">Found Item</option>
+              <option value="lost">Lost Item Report</option>
             </select>
-            <button type="button" class="btn-staff" id="staffAuthBtn">Staff Login</button>
-            <button type="button" class="btn-primary" id="postActionBtn">Report Lost Item</button>
-        </div>
-        {% else %}
-        <div class="header-actions">
-            <a href="/borrow" class="btn-staff">Borrow &amp; Pass On</a>
-            <a href="/student" class="btn-primary">Student Sign In</a>
-        </div>
-        {% endif %}
-    </div>
-</header>
+          </div>
 
-{% if selector_mode %}
-<main>
-    <section class="window-choice-grid">
-        <div class="window-card">
-            <div>
-                <span class="window-tag">Window 01</span>
-                <h1>Lost &amp; Found</h1>
-                <p>
-                    Check items turned in to the school office or report something you left behind in class, the lab, or the playground.
-                </p>
-                <ul class="window-bullets">
-                    <li>Browse office photos of found items</li>
-                    <li>File missing reports with your Admission No.</li>
-                    <li>Verify and pick up items at the front desk</li>
-                </ul>
-            </div>
-            <div class="window-card-actions">
-                <a href="/s/{{ active_slug }}" class="btn-primary">Open Lost &amp; Found &rarr;</a>
-                <a href="/student?next=lostfound" class="btn-navy-outline">Student Sign In</a>
-            </div>
-        </div>
+          <div class="field">
+            <label for="title">Item Name</label>
+            <input id="title" name="title" type="text" placeholder="e.g. Water bottle, calculator, blazer" required />
+          </div>
 
-        <div class="window-card borrow-theme">
-            <div>
-                <span class="window-tag">Window 02</span>
-                <h2>Borrow &amp; Pass On</h2>
-                <p>
-                    Share books and games within your school so they do not sit on a shelf or go to waste.
-                </p>
-                <ul class="window-bullets">
-                    <li>Pass on last year&rsquo;s books or one-time DVD games for juniors to keep</li>
-                    <li>Lend a novel or study guide for 1 to 2 weeks</li>
-                    <li>Request a book you want to read without buying a new copy</li>
-                </ul>
-            </div>
-            <div class="window-card-actions">
-                <a href="/s/{{ active_slug }}/borrow" class="btn-yellow-solid">Open Borrow &amp; Pass On &rarr;</a>
-                <a href="/student?next=borrow" class="btn-navy-outline">Sign In to Post</a>
-            </div>
-        </div>
-    </section>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option value="Books & Study">Books &amp; Study</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Water Bottles & Lunch">Water Bottles &amp; Lunch</option>
+              <option value="Uniform & Apparel">Uniform &amp; Apparel</option>
+              <option value="ID & Keys">ID &amp; Keys</option>
+              <option value="Sports & Bags">Sports &amp; Bags</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
 
-    <section class="home-secondary">
-        <div class="stats-panel">
-            <div>
-                <h3>Across Campus</h3>
-                <p style="font-size: 0.88rem; color: var(--text-muted);">Live counts from connected school boards.</p>
-            </div>
-            <div class="stats-bar">
-                <div class="stat-cell">
-                    <span class="stat-num">{{ stats.found }}</span>
-                    <span class="stat-label">Found</span>
-                </div>
-                <div class="stat-cell">
-                    <span class="stat-num">{{ stats.lost }}</span>
-                    <span class="stat-label">Missing</span>
-                </div>
-                <div class="stat-cell">
-                    <span class="stat-num">{{ stats.borrow_available }}</span>
-                    <span class="stat-label">To Borrow</span>
-                </div>
-                <div class="stat-cell">
-                    <span class="stat-num">{{ stats.returned + stats.borrow_shared }}</span>
-                    <span class="stat-label">Shared / Back</span>
-                </div>
-            </div>
-        </div>
+          <div class="field">
+            <label for="location">Location on Campus</label>
+            <input id="location" name="location" type="text" placeholder="e.g. Library, Atrium, Sports Field" />
+          </div>
 
-        <div class="access-panel">
-            <h3>Sign In</h3>
-            <div class="role-tiles">
-                <a href="/student" class="role-tile" id="studentRoleTile">
-                    <div>
-                        <span class="role-tile-label">Student</span>
-                        <span class="role-tile-sub">Admission No. &amp; password</span>
-                    </div>
-                    <span class="role-arrow">&rarr;</span>
-                </a>
-                <a href="/staff?mode=login" class="role-tile" id="staffRoleTile">
-                    <div>
-                        <span class="role-tile-label">Staff</span>
-                        <span class="role-tile-sub">Staff ID &amp; password</span>
-                    </div>
-                    <span class="role-arrow">&rarr;</span>
-                </a>
-            </div>
-        </div>
-    </section>
+          <div class="field">
+            <label for="date_reported">Date</label>
+            <input id="date_reported" name="date_reported" type="date" />
+          </div>
 
-    {% if schools %}
-    <section class="section-block">
-        <div class="section-header">
-            <h2>Schools on BACKTRACK</h2>
-            <span>Pick a board below</span>
-        </div>
-        <div class="schools-grid">
-            {% for s in schools %}
-            <div class="school-card">
-                <div>
-                    <h3>{{ s.name }}</h3>
-                    <div class="school-counts">
-                        <span class="mini-tag yellow">{{ s.found_count or 0 }} Found</span>
-                        <span class="mini-tag">{{ s.lost_count or 0 }} Missing</span>
-                        <span class="mini-tag yellow">{{ s.borrow_open_count or 0 }} Borrow / Pass On</span>
-                    </div>
-                </div>
-                <div class="school-card-links">
-                    <a href="/s/{{ s.slug }}" class="school-card-link">Lost &amp; Found</a>
-                    <a href="/s/{{ s.slug }}/borrow" class="school-card-link borrow-btn">Borrow &amp; Pass On</a>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
+          <div class="field">
+            <label for="image">Photo (Optional)</label>
+            <input id="image" name="image" type="file" accept="image/*" />
+          </div>
 
-    {% if recent_found %}
-    <section class="section-block">
-        <div class="section-header">
-            <h2>Found Recently</h2>
-            <span>Latest office logs</span>
-        </div>
-        <div class="grid">
-            {% for item in recent_found %}
-            <article class="card">
-                {% if item.image_url %}
-                <div class="card-image-wrap" onclick="openLightbox('{{ item.image_url }}')">
-                    <img src="{{ item.image_url }}" alt="{{ item.title }}">
-                    <span class="staff-photo-tag">Photo</span>
-                </div>
-                {% endif %}
-                <div class="card-body">
-                    <div class="card-top">
-                        <span class="badge badge-found">Found</span>
-                        <span class="card-date">{{ item.date }}</span>
-                    </div>
-                    <h3>{{ item.title }}</h3>
-                    <div class="card-meta">{{ item.category }} &bull; {{ item.location }}</div>
-                    <p class="card-desc">{{ item.school_name }}</p>
-                </div>
-                <div class="card-footer">
-                    <span class="pickup-note">{{ item.school_name }}</span>
-                    <a href="/s/{{ item.school_slug }}" class="btn-claim">Open Board</a>
-                </div>
-            </article>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-</main>
-{% elif school_not_found or not school %}
-<main>
-    <div class="not-found-card">
-        <h2 style="margin-bottom: 0.5rem;">School Not Found</h2>
-        <p style="color: var(--text-muted); margin-bottom: 1.25rem;">
-            Pick your school from the home page to view its board.
-        </p>
-        <a href="/" class="btn-primary">Back to Home</a>
-    </div>
-</main>
-{% else %}
-<main>
-    <div class="info-banner" id="bannerNotice">
-        <span><strong>{{ school.name }} Lost &amp; Found:</strong> Browse found items or post a missing item using your Admission No.</span>
-    </div>
+          <div class="field">
+            <label for="reporter_name">Your Name</label>
+            <input id="reporter_name" name="reporter_name" type="text" placeholder="Student or staff name" />
+          </div>
 
-    <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search by item, color, room no., or lab...">
-        <select id="statusFilter">
-            <option value="all">All Posts</option>
-            <option value="found">Found on Campus</option>
-            <option value="lost">Missing / Lost</option>
-            <option value="claimed">Returned</option>
-        </select>
-        <select id="categoryFilter">
-            <option value="all">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Clothing">Clothing</option>
-            <option value="Bottles & Lunchboxes">Bottles &amp; Lunchboxes</option>
-            <option value="Books & Notes">Books &amp; Notes</option>
-            <option value="Keys & IDs">Keys &amp; IDs</option>
-            <option value="Other">Other</option>
-        </select>
-    </div>
+          <div class="field">
+            <label for="reporter_contact">Contact / Class</label>
+            <input id="reporter_contact" name="reporter_contact" type="text" placeholder="Grade &amp; section or email" />
+          </div>
 
-    <div class="grid" id="itemsGrid"></div>
-</main>
-{% endif %}
+          <div class="field">
+            <label for="description">Details / Identifying Marks</label>
+            <input id="description" name="description" type="text" placeholder="Color, brand, or distinguishing marks" />
+          </div>
 
-<div class="modal-backdrop" id="reportModal">
-    <div class="modal">
-        <h2 id="modalTitle">Report a Lost Item</h2>
-        <p id="modalSubtitle">Add your admission number and details so staff can reach you if it turns up.</p>
-        <form id="reportForm">
-            <div class="form-group" id="statusGroup" style="display: none;">
-                <label>Post Type (Staff)</label>
-                <select id="itemStatus">
-                    <option value="found">Found on Campus (Office Log)</option>
-                    <option value="lost">Missing / Lost Item</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="photoUploadGroup" style="display: none;">
-                <label>Item Photo (Staff Upload Only)</label>
-                <div class="upload-box">
-                    <input type="file" id="itemPhoto" accept="image/png, image/jpeg, image/webp, image/gif">
-                    <div class="upload-preview" id="uploadPreview">
-                        <img id="previewImg" src="" alt="Preview">
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>What is the item?</label>
-                <input type="text" id="itemTitle" placeholder="e.g., Blue backpack or Casio calculator" required>
-            </div>
-
-            <div class="form-group">
-                <label>Category</label>
-                <select id="itemCategory">
-                    <option value="Electronics">Electronics</option>
-                    <option value="Clothing">Clothing</option>
-                    <option value="Bottles & Lunchboxes">Bottles &amp; Lunchboxes</option>
-                    <option value="Books & Notes">Books &amp; Notes</option>
-                    <option value="Keys & IDs">Keys &amp; IDs</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label id="locationLabel">Where did you last have it?</label>
-                <input type="text" id="itemLocation" placeholder="e.g., Chemistry Lab, Room 204, or Cafeteria" required>
-            </div>
-
-            <div class="form-group">
-                <label>Helpful details</label>
-                <textarea id="itemDesc" rows="2" placeholder="Color, brand, stickers, scratches, or name on it..." required></textarea>
-            </div>
-
-            <div class="form-group">
-                <label id="contactLabel">Admission No., Name &amp; Class/Section</label>
-                <input type="text" id="itemContact" placeholder="e.g., ADM-1042 | Aarav Sharma, Class 10-B" required>
-            </div>
-
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" id="cancelReportBtn">Cancel</button>
-                <button type="submit" class="btn-primary" id="submitFormBtn">Submit Report</button>
-            </div>
+          <div class="field span-3">
+            <button type="submit" class="btn btn-primary">Publish to Lost &amp; Found Board</button>
+          </div>
         </form>
+      </div>
+    </section>
+
+    <!-- Lost & Found Listings -->
+    <section class="section-block">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Active School Board</div>
+            <h2 class="panel-title">Lost &amp; Found Listings</h2>
+          </div>
+        </div>
+
+        <form action="{{ url_for('index') }}" method="GET" class="filter-form">
+          <input type="text" name="q" value="{{ q or '' }}" placeholder="Search items, locations, or details..." aria-label="Search items" />
+          <select name="kind" aria-label="Filter by entry type">
+            <option value="">All Types</option>
+            <option value="found" {% if selected_kind == 'found' %}selected{% endif %}>Found Items</option>
+            <option value="lost" {% if selected_kind == 'lost' %}selected{% endif %}>Lost Reports</option>
+          </select>
+          <select name="category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            {% for cat in ['Books & Study', 'Electronics', 'Water Bottles & Lunch', 'Uniform & Apparel', 'ID & Keys', 'Sports & Bags', 'Other'] %}
+              <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+          <select name="status" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="open" {% if selected_status == 'open' %}selected{% endif %}>Open</option>
+            <option value="claimed" {% if selected_status == 'claimed' %}selected{% endif %}>Claimed</option>
+            <option value="returned" {% if selected_status == 'returned' %}selected{% endif %}>Returned</option>
+          </select>
+          <button type="submit" class="btn btn-secondary">Filter</button>
+        </form>
+
+        {% if items and items|length > 0 %}
+          <div class="items-grid">
+            {% for item in items %}
+              <article class="item-card">
+                <div>
+                  {% if item['image_url'] %}
+                    <img src="{{ item['image_url'] }}" alt="{{ item['title'] }}" class="item-img" />
+                  {% endif %}
+                  <div class="badge-row" style="margin-top: 10px;">
+                    <span class="badge {% if item['kind'] == 'lost' %}lost{% endif %}">{{ item['kind'] }}</span>
+                    <span class="badge">{{ item['category'] }}</span>
+                    <span class="badge {{ item['status'] }}">{{ item['status'] }}</span>
+                  </div>
+                  <h3 class="item-title">{{ item['title'] }}</h3>
+                  {% if item['description'] %}
+                    <p class="item-desc">{{ item['description'] }}</p>
+                  {% endif %}
+                  <div class="item-meta">
+                    {% if item['location'] %}<div><strong>Location:</strong> {{ item['location'] }}</div>{% endif %}
+                    <div><strong>Date:</strong> {{ item['date_reported'] }}</div>
+                    {% if item['reporter_name'] %}<div><strong>Posted by:</strong> {{ item['reporter_name'] }}</div>{% endif %}
+                  </div>
+                </div>
+
+                {% if item['status'] == 'open' %}
+                  <form action="{{ url_for('claim_item', item_id=item['id']) }}" method="POST" class="claim-box">
+                    <input type="text" name="claimant_name" placeholder="Your name to claim" required />
+                    <input type="text" name="claimant_admission" placeholder="Admission no. / class" />
+                    <button type="submit" class="btn btn-outline">Submit Claim</button>
+                  </form>
+                {% elif item['claimant_name'] %}
+                  <div class="item-meta" style="border-top: 1px solid rgba(15, 37, 71, 0.15); padding-top: 8px;">
+                    <strong>Claimed by:</strong> {{ item['claimant_name'] }}
+                  </div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <strong>No items posted yet.</strong><br />
+            Use the form above to report a found or lost item at {{ school['name'] if school else 'Billabong High International School, Noida' }}.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>BACKTRACK &bull; {{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+      <div>Lost &amp; Found &bull; Borrow &amp; Pass On</div>
     </div>
-</div>
+  </footer>
 
-<div class="modal-backdrop" id="lightboxModal">
-    <img id="lightboxImg" class="lightbox-img" src="" alt="Full item view">
-</div>
-
-<script>
-    const SCHOOL_SLUG = document.body.dataset.schoolSlug || '';
-    const SCHOOL_NAME = document.body.dataset.schoolName || '';
-    let allItems = [];
-    let isAdmin = false;
-    let activeStaffId = '';
-    let activeStudentInfo = '';
-
-    function switchSchool(slug) {
-        if (!slug || slug === SCHOOL_SLUG) return;
-        window.location.href = `/s/${encodeURIComponent(slug)}`;
+  <script>
+    const dateInput = document.getElementById('date_reported');
+    if (dateInput && !dateInput.value) {
+      dateInput.value = new Date().toISOString().split('T')[0];
     }
-
-    async function init() {
-        const lightboxModal = document.getElementById('lightboxModal');
-        if (lightboxModal) lightboxModal.addEventListener('click', () => closeModal('lightboxModal'));
-
-        if (!SCHOOL_SLUG) return;
-
-        const headerSchoolSelect = document.getElementById('headerSchoolSelect');
-        const staffAuthBtn = document.getElementById('staffAuthBtn');
-        const postActionBtn = document.getElementById('postActionBtn');
-        const searchInput = document.getElementById('searchInput');
-        const statusFilter = document.getElementById('statusFilter');
-        const categoryFilter = document.getElementById('categoryFilter');
-        const reportForm = document.getElementById('reportForm');
-        const itemStatus = document.getElementById('itemStatus');
-        const itemPhoto = document.getElementById('itemPhoto');
-        const cancelReportBtn = document.getElementById('cancelReportBtn');
-
-        if (headerSchoolSelect) headerSchoolSelect.addEventListener('change', (e) => switchSchool(e.target.value));
-        if (staffAuthBtn) staffAuthBtn.addEventListener('click', handleStaffBtn);
-        if (postActionBtn) postActionBtn.addEventListener('click', openPostModal);
-        if (searchInput) searchInput.addEventListener('input', renderItems);
-        if (statusFilter) statusFilter.addEventListener('change', renderItems);
-        if (categoryFilter) categoryFilter.addEventListener('change', renderItems);
-        if (reportForm) reportForm.addEventListener('submit', submitItem);
-        if (itemStatus) itemStatus.addEventListener('change', togglePhotoField);
-        if (itemPhoto) itemPhoto.addEventListener('change', previewUpload);
-        if (cancelReportBtn) cancelReportBtn.addEventListener('click', () => closeModal('reportModal'));
-
-        try {
-            const authRes = await fetch(`/api/auth/status?school=${encodeURIComponent(SCHOOL_SLUG)}`);
-            if (authRes.ok) {
-                const authData = await authRes.json();
-                isAdmin = Boolean(authData.is_admin);
-                activeStaffId = authData.staff_id || '';
-                const admNo = authData.student_admission_no || '';
-                const nameClass = authData.student_name_class || '';
-                activeStudentInfo = [admNo, nameClass].filter(Boolean).join(' | ');
-            }
-        } catch (err) {
-            console.error('Auth check failed:', err);
-        }
-
-        updateUIForRole();
-        await loadItems();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
     }
-
-    function updateUIForRole() {
-        const staffBtn = document.getElementById('staffAuthBtn');
-        const postBtn = document.getElementById('postActionBtn');
-        const banner = document.getElementById('bannerNotice');
-
-        if (!staffBtn || !postBtn || !banner) return;
-
-        if (isAdmin) {
-            staffBtn.textContent = 'Log Out (Staff)';
-            staffBtn.classList.add('logged-in');
-            postBtn.textContent = '+ Log Found Item';
-            const staffLabel = activeStaffId ? `ID: ${escapeHtml(activeStaffId)}` : 'Staff';
-            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)} Staff (${staffLabel}):</strong> Upload found item photos, mark items returned, and remove posts for ${escapeHtml(SCHOOL_NAME)}.</span>`;
-        } else {
-            staffBtn.textContent = 'Staff Login';
-            staffBtn.classList.remove('logged-in');
-            postBtn.textContent = 'Report Lost Item';
-            const stuLabel = activeStudentInfo ? `Signed in as <strong>${escapeHtml(activeStudentInfo)}</strong> &bull; ` : '';
-            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)} Lost &amp; Found:</strong> ${stuLabel}Browse found items or report a missing item for this school.</span>`;
-        }
-    }
-
-    async function handleStaffBtn() {
-        if (isAdmin) {
-            await fetch('/api/logout', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ school: SCHOOL_SLUG })
-            });
-            isAdmin = false;
-            activeStaffId = '';
-            activeStudentInfo = '';
-            updateUIForRole();
-            renderItems();
-        } else {
-            window.location.href = `/staff?school=${encodeURIComponent(SCHOOL_SLUG)}&mode=login`;
-        }
-    }
-
-    function openPostModal() {
-        document.getElementById('reportForm').reset();
-        document.getElementById('uploadPreview').style.display = 'none';
-
-        const statusGroup = document.getElementById('statusGroup');
-        const itemStatus = document.getElementById('itemStatus');
-
-        if (isAdmin) {
-            statusGroup.style.display = 'block';
-            itemStatus.value = 'found';
-            document.getElementById('modalTitle').textContent = 'Log Found Item (Staff)';
-            document.getElementById('modalSubtitle').textContent = `Add a photo and details for ${SCHOOL_NAME}.`;
-            document.getElementById('locationLabel').textContent = 'Where was it found?';
-            document.getElementById('contactLabel').textContent = 'Pickup location / Staff ID';
-            document.getElementById('itemContact').value = activeStaffId ? `Front Office (${activeStaffId})` : 'Front Office Desk';
-            document.getElementById('submitFormBtn').textContent = 'Publish Item';
-        } else {
-            statusGroup.style.display = 'none';
-            itemStatus.value = 'lost';
-            document.getElementById('modalTitle').textContent = 'Report a Lost Item';
-            document.getElementById('modalSubtitle').textContent = `Add your missing item details for ${SCHOOL_NAME}.`;
-            document.getElementById('locationLabel').textContent = 'Where did you last have it?';
-            document.getElementById('contactLabel').textContent = 'Admission No., Name & Class/Section';
-            document.getElementById('itemContact').value = activeStudentInfo;
-            document.getElementById('submitFormBtn').textContent = 'Submit Report';
-        }
-
-        togglePhotoField();
-        openModal('reportModal');
-    }
-
-    function togglePhotoField() {
-        const photoGroup = document.getElementById('photoUploadGroup');
-        const statusVal = document.getElementById('itemStatus').value;
-        photoGroup.style.display = (isAdmin && statusVal === 'found') ? 'block' : 'none';
-    }
-
-    function previewUpload(e) {
-        const file = e.target.files[0];
-        const previewWrap = document.getElementById('uploadPreview');
-        const previewImg = document.getElementById('previewImg');
-        if (file) {
-            previewImg.src = URL.createObjectURL(file);
-            previewWrap.style.display = 'block';
-        } else {
-            previewWrap.style.display = 'none';
-        }
-    }
-
-    async function loadItems() {
-        const grid = document.getElementById('itemsGrid');
-        if (!grid) return;
-
-        try {
-            const res = await fetch(`/api/items?school=${encodeURIComponent(SCHOOL_SLUG)}`);
-            if (!res.ok) throw new Error('Failed to load items');
-            allItems = await res.json();
-            renderItems();
-        } catch (err) {
-            console.error('Error loading items:', err);
-            grid.innerHTML = `<p style="color: var(--text-muted);">Could not load items right now.</p>`;
-        }
-    }
-
-    function renderItems() {
-        const grid = document.getElementById('itemsGrid');
-        const searchInput = document.getElementById('searchInput');
-        const statusFilter = document.getElementById('statusFilter');
-        const categoryFilter = document.getElementById('categoryFilter');
-        if (!grid || !searchInput || !statusFilter || !categoryFilter) return;
-
-        const q = searchInput.value.trim().toLowerCase();
-        const statusVal = statusFilter.value;
-        const catVal = categoryFilter.value;
-
-        const filtered = allItems.filter((item) => {
-            const matchesStatus = statusVal === 'all' || item.status === statusVal;
-            const matchesCat = catVal === 'all' || item.category === catVal;
-            const haystack = [
-                item.title,
-                item.category,
-                item.location,
-                item.description,
-                item.contact
-            ].filter(Boolean).join(' ').toLowerCase();
-            const matchesQuery = !q || haystack.includes(q);
-            return matchesStatus && matchesCat && matchesQuery;
-        });
-
-        if (!filtered.length) {
-            grid.innerHTML = `<p style="color: var(--text-muted);">No matching items found.</p>`;
-            return;
-        }
-
-        grid.innerHTML = filtered.map((item) => {
-            const statusClass = item.status === 'found'
-                ? 'badge-found'
-                : item.status === 'lost'
-                    ? 'badge-lost'
-                    : 'badge-claimed';
-            const statusLabel = item.status === 'found'
-                ? 'Found'
-                : item.status === 'lost'
-                    ? 'Missing'
-                    : 'Returned';
-
-            const photoHtml = item.image_url
-                ? `<div class="card-image-wrap" onclick="openLightbox('${escapeAttr(item.image_url)}')">
-                        <img src="${escapeAttr(item.image_url)}" alt="${escapeAttr(item.title)}">
-                        <span class="staff-photo-tag">Photo</span>
-                   </div>`
-                : '';
-
-            const adminButtons = isAdmin
-                ? `<div class="card-actions">
-                        ${item.status !== 'claimed'
-                            ? `<button type="button" class="btn-claim" onclick="markClaimed(${item.id})">Mark Returned</button>`
-                            : ''}
-                        <button type="button" class="btn-delete" onclick="deleteItem(${item.id})">Delete</button>
-                   </div>`
-                : `<span class="pickup-note">${item.status === 'claimed' ? 'Returned' : escapeHtml(item.contact || 'School Office')}</span>`;
-
-            return `
-                <article class="card">
-                    ${photoHtml}
-                    <div class="card-body">
-                        <div class="card-top">
-                            <span class="badge ${statusClass}">${statusLabel}</span>
-                            <span class="card-date">${escapeHtml(item.date || item.date_label || '')}</span>
-                        </div>
-                        <h3>${escapeHtml(item.title)}</h3>
-                        <div class="card-meta">${escapeHtml(item.category)} &bull; ${escapeHtml(item.location)}</div>
-                        <p class="card-desc">${escapeHtml(item.description)}</p>
-                    </div>
-                    <div class="card-footer">
-                        <span>${isAdmin ? escapeHtml(item.contact || '') : escapeHtml(item.category)}</span>
-                        ${adminButtons}
-                    </div>
-                </article>
-            `;
-        }).join('');
-    }
-
-    async function submitItem(e) {
-        e.preventDefault();
-        const status = isAdmin ? document.getElementById('itemStatus').value : 'lost';
-        const title = document.getElementById('itemTitle').value.trim();
-        const category = document.getElementById('itemCategory').value;
-        const location = document.getElementById('itemLocation').value.trim();
-        const description = document.getElementById('itemDesc').value.trim();
-        const contact = document.getElementById('itemContact').value.trim();
-        const photoFile = document.getElementById('itemPhoto').files[0];
-
-        const formData = new FormData();
-        formData.append('school', SCHOOL_SLUG);
-        formData.append('status', status);
-        formData.append('title', title);
-        formData.append('category', category);
-        formData.append('location', location);
-        formData.append('description', description);
-        formData.append('contact', contact);
-        if (photoFile) {
-            formData.append('photo', photoFile);
-        }
-
-        const res = await fetch('/api/items', {
-            method: 'POST',
-            body: formData
-        });
-
-        if (res.ok) {
-            closeModal('reportModal');
-            await loadItems();
-        } else {
-            alert('Could not submit item. Check your details and try again.');
-        }
-    }
-
-    async function markClaimed(itemId) {
-        const res = await fetch(`/api/items/${itemId}/claim`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ school: SCHOOL_SLUG })
-        });
-        if (res.ok) {
-            await loadItems();
-        }
-    }
-
-    async function deleteItem(itemId) {
-        const res = await fetch(`/api/items/${itemId}?school=${encodeURIComponent(SCHOOL_SLUG)}`, {
-            method: 'DELETE'
-        });
-        if (res.ok) {
-            await loadItems();
-        }
-    }
-
-    function openLightbox(url) {
-        const img = document.getElementById('lightboxImg');
-        if (img) img.src = url;
-        openModal('lightboxModal');
-    }
-
-    function openModal(id) {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('open');
-    }
-
-    function closeModal(id) {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove('open');
-    }
-
-    function escapeHtml(str) {
-        return String(str ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str) {
-        return escapeHtml(str);
-    }
-
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
-        });
-    }
-
-    init();
-</script>
+  </script>
 </body>
 </html>

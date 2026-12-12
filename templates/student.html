@@ -1,397 +1,591 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Portal - BACKTRACK</title>
-    <meta name="theme-color" content="#0F2547">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-baby-blue: #E6F2FF;
-            --bg-baby-light: #F2F8FF;
-            --card-white: #FFFFFF;
-            --navy-deep: #0F2547;
-            --navy-hover: #1A365D;
-            --butter-yellow: #F5E8AA;
-            --butter-yellow-hover: #EAD784;
-            --butter-soft: #FAF3D2;
-            --text-navy: #0F2547;
-            --text-muted: #475569;
-            --error-bg: #FEE2E2;
-            --error-text: #991B1B;
-            --info-bg: #E0F2FE;
-            --info-text: #075985;
-            --font-display: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
-            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal — {{ school['name'] if school else 'Billabong High International School, Noida' }}</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0F2547" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F5E8AA;
+      --bg-grid: rgba(15, 37, 71, 0.06);
+      --navy: #0F2547;
+      --navy-deep: #091830;
+      --ice: #EBF4FF;
+      --ice-border: #C7DDF7;
+      --gold: #D9A726;
+      --gold-soft: #FDE99B;
+      --white: #FFFFFF;
+      --ink: #0F2547;
+      --muted: #4A5D7A;
+      --success-bg: #E6F6EC;
+      --success-ink: #135E33;
+      --error-bg: #FDECEC;
+      --error-ink: #8E1D1D;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            border-radius: 0 !important;
-            font-family: var(--font-body);
-        }
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
 
-        body {
-            background-color: var(--bg-baby-blue);
-            background-image:
-                linear-gradient(to right, rgba(15, 37, 71, 0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(15, 37, 71, 0.04) 1px, transparent 1px);
-            background-size: 28px 28px;
-            color: var(--text-navy);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      line-height: 1.5;
+    }
 
-        header {
-            background-color: var(--navy-deep);
-            color: #FFFFFF;
-            padding: 1.05rem 2rem;
-            border-bottom: 4px solid var(--butter-yellow);
-        }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
 
-        .nav-inner {
-            max-width: 1120px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-        }
+    .topbar {
+      background: var(--navy);
+      color: var(--white);
+      border-bottom: 2px solid var(--navy-deep);
+    }
 
-        .logo-lockup {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            text-decoration: none;
-        }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+      flex-wrap: wrap;
+    }
 
-        .logo-wordmark {
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 1.8rem;
-            letter-spacing: 0.04em;
-            line-height: 1;
-            display: flex;
-            align-items: center;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--white);
+    }
 
-        .logo-wordmark .back {
-            color: #FFFFFF;
-        }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
 
-        .logo-wordmark .track {
-            color: var(--butter-yellow);
-        }
+    .brand-name {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+    }
 
-        .btn-back {
-            background: transparent;
-            color: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.55);
-            padding: 0.54rem 0.95rem;
-            font-size: 0.85rem;
-            font-weight: 700;
-            text-decoration: none;
-        }
+    .brand-school {
+      font-size: 12px;
+      color: var(--gold-soft);
+    }
 
-        .btn-back:hover {
-            border-color: var(--butter-yellow);
-            color: var(--butter-yellow);
-        }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-        main {
-            max-width: 520px;
-            margin: 2.25rem auto;
-            padding: 0 1.25rem 3rem;
-        }
+    .nav-link {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
 
-        .portal-card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            border-top: 8px solid var(--butter-yellow);
-            box-shadow: 6px 6px 0 var(--navy-deep);
-            padding: 1.85rem;
-        }
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border-color: var(--bg-canvas);
+    }
 
-        .portal-card h1 {
-            font-family: var(--font-display);
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            margin-bottom: 0.3rem;
-        }
+    .flash-wrap {
+      margin-top: 16px;
+    }
 
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 0.92rem;
-            margin-bottom: 1.25rem;
-        }
+    .flash {
+      padding: 12px 16px;
+      border: 2px solid var(--navy);
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
 
-        .alert {
-            padding: 0.75rem 0.9rem;
-            border: 1.5px solid var(--navy-deep);
-            margin-bottom: 1.1rem;
-            font-size: 0.88rem;
-            font-weight: 600;
-        }
+    .flash.success {
+      background: var(--success-bg);
+      color: var(--success-ink);
+    }
 
-        .alert-error {
-            background: var(--error-bg);
-            color: var(--error-text);
-            border-color: var(--error-text);
-        }
+    .flash.error {
+      background: var(--error-bg);
+      color: var(--error-ink);
+    }
 
-        .alert-info {
-            background: var(--info-bg);
-            color: var(--info-text);
-            border-color: var(--info-text);
-        }
+    .auth-wrap {
+      max-width: 540px;
+      margin: 40px auto;
+    }
 
-        .form-group {
-            margin-bottom: 1rem;
-        }
+    .auth-card {
+      background: var(--navy);
+      color: var(--white);
+      border: 2px solid var(--navy-deep);
+      box-shadow: 8px 8px 0 var(--gold-soft);
+      padding: 32px 28px;
+    }
 
-        .form-group label {
-            display: block;
-            font-size: 0.86rem;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-            color: var(--navy-deep);
-        }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+    }
 
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 0.65rem 0.75rem;
-            border: 1.5px solid var(--navy-deep);
-            font-size: 0.94rem;
-            background: var(--bg-baby-light);
-            color: var(--text-navy);
-        }
+    .auth-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 0 0 8px;
+      color: var(--white);
+    }
 
-        .password-wrap {
-            display: flex;
-            align-items: stretch;
-        }
+    .auth-sub {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.84);
+      margin: 0 0 22px;
+    }
 
-        .password-wrap input {
-            flex: 1;
-            border-right: none;
-        }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
 
-        .toggle-pw-btn {
-            background: var(--butter-soft);
-            color: var(--navy-deep);
-            border: 1.5px solid var(--navy-deep);
-            padding: 0 0.75rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
+    .mode-tab {
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1.5px solid var(--white);
+      color: var(--white);
+      background: transparent;
+    }
 
-        .toggle-pw-btn:hover,
-        .toggle-pw-btn[aria-pressed="true"] {
-            background: var(--butter-yellow);
-        }
+    .mode-tab.active {
+      background: var(--white);
+      color: var(--navy);
+    }
 
-        .eye-slash {
-            display: none;
-        }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
 
-        .toggle-pw-btn[aria-pressed="true"] .eye-slash {
-            display: inline;
-        }
+    .auth-card label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+    }
 
-        .btn-submit {
-            width: 100%;
-            background-color: var(--butter-yellow);
-            color: var(--navy-deep);
-            font-weight: 800;
-            border: 2px solid var(--navy-deep);
-            padding: 0.72rem 1.25rem;
-            cursor: pointer;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            box-shadow: 3px 3px 0 var(--navy-deep);
-            margin-top: 0.35rem;
-        }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--navy);
+      background: var(--white);
+      border: 1.5px solid var(--navy);
+    }
 
-        .btn-submit:hover {
-            background-color: var(--butter-yellow-hover);
-        }
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
 
-        .helper-note {
-            margin-top: 1.1rem;
-            padding-top: 0.95rem;
-            border-top: 1.5px solid var(--navy-deep);
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-    </style>
+    .pw-wrap input {
+      padding-right: 72px;
+    }
+
+    .toggle-pw-btn {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      padding: 0 12px;
+      background: var(--ice);
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+      border-left: 1.5px solid var(--navy);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .toggle-pw-btn:hover {
+      background: var(--bg-canvas);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 2px solid var(--navy);
+    }
+
+    .btn-gold {
+      width: 100%;
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border-color: var(--white);
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-soft);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy);
+    }
+
+    .auth-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .auth-footer a {
+      color: var(--gold-soft);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Signed-in Dashboard */
+    .dash-wrap {
+      margin: 32px 0;
+      display: grid;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 2px solid var(--navy);
+      box-shadow: 6px 6px 0 var(--navy);
+      padding: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(15, 37, 71, 0.16);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 28px;
+      margin: 0;
+      color: var(--navy);
+    }
+
+    .dark-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .list-item {
+      border: 1px solid var(--navy);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--ice);
+    }
+
+    .empty-box {
+      border: 1.5px dashed var(--navy);
+      background: var(--ice);
+      padding: 20px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<header>
-    <div class="nav-inner">
-        <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
-            <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
-                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
-                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <path d="M10 34H22C24.5 34 26.8 33 28.4 31.3"
-                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
-                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <rect x="28.5" y="28.5" width="8" height="8" fill="#F5E8AA"/>
-            </svg>
-            <div class="logo-wordmark">
-                <span class="back">BACK</span><span class="track">TRACK</span>
-            </div>
-        </a>
-        <a href="{% if next_view == 'borrow' %}/s/{{ selected_slug }}/borrow{% else %}/s/{{ selected_slug }}{% endif %}"
-           class="btn-back"
-           id="backToBoardLink">Back to Board</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">B</span>
+        <span>
+          <span class="brand-name">BACKTRACK</span><br />
+          <span class="brand-school">{{ school['name'] if school else 'Billabong High International School, Noida' }}</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{{ url_for('index') }}" class="nav-link">Lost &amp; Found</a>
+        <a href="{{ url_for('borrow_board') }}" class="nav-link">Borrow &amp; Pass On</a>
+        <a href="{{ url_for('student_portal') }}" class="nav-link active">Student</a>
+        <a href="{{ url_for('staff_portal') }}" class="nav-link">Staff</a>
+      </nav>
     </div>
-</header>
+  </header>
 
-<main>
-    <div class="portal-card">
-        {% if must_change %}
-            <h1>Set Personal Password</h1>
-            <p class="subtitle">Update your password before using Lost &amp; Found or Borrow &amp; Pass On.</p>
-        {% else %}
-            <h1>Student Sign In</h1>
-            <p class="subtitle">Sign in with your Admission No. to post lost items or share books and games.</p>
-        {% endif %}
-
-        {% if error_msg %}
-            <div class="alert alert-error">{{ error_msg }}</div>
-        {% endif %}
-        {% if info_msg %}
-            <div class="alert alert-info">{{ info_msg }}</div>
-        {% endif %}
-
-        <form method="POST" action="/student" autocomplete="off">
-            <input type="hidden" name="mode" value="{{ 'change_password' if must_change else 'login' }}">
-            <input type="hidden" name="next" value="{{ next_view }}">
-
-            <div class="form-group">
-                <label for="schoolSelect">School</label>
-                <select name="school" id="schoolSelect" required>
-                    {% for s in schools %}
-                        <option value="{{ s.slug }}" {% if s.slug == selected_slug %}selected{% endif %}>{{ s.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="admissionNo">Admission No.</label>
-                <input type="text"
-                       name="admission_no"
-                       id="admissionNo"
-                       placeholder="e.g., ADM-1042"
-                       value="{{ logged_in_admission }}"
-                       required>
-            </div>
-
-            {% if must_change %}
-                <div class="form-group">
-                    <label for="currentPassword">Current Password</label>
-                    <div class="password-wrap">
-                        <input type="password" name="current_password" id="currentPassword" placeholder="Enter current password" required>
-                        <button type="button" class="toggle-pw-btn" data-target="currentPassword" aria-pressed="false" aria-label="Toggle current password visibility">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                                <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="newPassword">New Password (min 6 chars)</label>
-                    <div class="password-wrap">
-                        <input type="password" name="new_password" id="newPassword" placeholder="Enter new password" required>
-                        <button type="button" class="toggle-pw-btn" data-target="newPassword" aria-pressed="false" aria-label="Toggle new password visibility">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                                <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm New Password</label>
-                    <div class="password-wrap">
-                        <input type="password" name="confirm_password" id="confirmPassword" placeholder="Repeat new password" required>
-                        <button type="button" class="toggle-pw-btn" data-target="confirmPassword" aria-pressed="false" aria-label="Toggle confirm password visibility">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                                <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-submit">Save New Password</button>
-            {% else %}
-                <div class="form-group">
-                    <label for="studentPassword">Password</label>
-                    <div class="password-wrap">
-                        <input type="password" name="password" id="studentPassword" placeholder="Enter your password" required>
-                        <button type="button" class="toggle-pw-btn" data-target="studentPassword" aria-pressed="false" aria-label="Toggle password visibility">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                                <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-submit">Sign In as Student</button>
-            {% endif %}
-        </form>
-
-        <div class="helper-note">
-            Seeded demo accounts for <strong>Greenwood High School</strong>: <code>ADM-1042</code> and <code>ADM-1088</code> (initial password: <code>{{ default_student_password }}</code>).
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
         </div>
-    </div>
-</main>
+      {% endif %}
+    {% endwith %}
 
-<script>
-    const schoolSelect = document.getElementById('schoolSelect');
-    const backLink = document.getElementById('backToBoardLink');
-    const nextView = "{{ next_view }}";
+    {% if not student %}
+      <section class="auth-wrap">
+        <div class="auth-card">
+          <div class="eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+          <h1 class="auth-title">Student Portal</h1>
+          <p class="auth-sub">Sign in with your Admission Number or register a new student account.</p>
 
-    schoolSelect.addEventListener('change', (e) => {
-        const slug = e.target.value;
-        backLink.href = nextView === 'borrow'
-            ? `/s/${encodeURIComponent(slug)}/borrow`
-            : `/s/${encodeURIComponent(slug)}`;
-    });
+          <div class="mode-tabs">
+            <a href="{{ url_for('student_portal', mode='login') }}" class="mode-tab {% if mode != 'register' %}active{% endif %}">Sign In</a>
+            <a href="{{ url_for('student_portal', mode='register') }}" class="mode-tab {% if mode == 'register' %}active{% endif %}">Create Account</a>
+          </div>
 
+          {% if mode == 'register' %}
+            <form action="{{ url_for('student_portal') }}" method="POST">
+              <input type="hidden" name="action" value="register" />
+              <input type="hidden" name="mode" value="register" />
+
+              <div class="field">
+                <label for="school_display">School</label>
+                <input id="school_display" type="text" value="{{ school['name'] if school else 'Billabong High International School, Noida' }}" readonly />
+              </div>
+
+              <div class="field">
+                <label for="reg_admission">Admission Number</label>
+                <input id="reg_admission" name="admission_no" type="text" value="{{ form_admission or '' }}" placeholder="e.g. BHIS202601" required />
+              </div>
+
+              <div class="field">
+                <label for="reg_name">Full Name</label>
+                <input id="reg_name" name="full_name" type="text" value="{{ form_name or '' }}" placeholder="Your full name" required />
+              </div>
+
+              <div class="field">
+                <label for="reg_grade">Grade &amp; Section</label>
+                <input id="reg_grade" name="grade_section" type="text" value="{{ form_grade or '' }}" placeholder="e.g. Grade 9 A" />
+              </div>
+
+              <div class="field">
+                <label for="reg_password">Create Password (min. 6 characters)</label>
+                <div class="pw-wrap">
+                  <input id="reg_password" name="password" type="password" minlength="6" required />
+                  <button type="button" class="toggle-pw-btn" data-target="reg_password" aria-label="Show password">Show</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="reg_confirm">Confirm Password</label>
+                <div class="pw-wrap">
+                  <input id="reg_confirm" name="confirm_password" type="password" minlength="6" required />
+                  <button type="button" class="toggle-pw-btn" data-target="reg_confirm" aria-label="Show confirm password">Show</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gold">Create Student Account</button>
+            </form>
+          {% else %}
+            <form action="{{ url_for('student_portal') }}" method="POST">
+              <input type="hidden" name="action" value="login" />
+              <input type="hidden" name="mode" value="login" />
+
+              <div class="field">
+                <label for="login_school">School</label>
+                <input id="login_school" type="text" value="{{ school['name'] if school else 'Billabong High International School, Noida' }}" readonly />
+              </div>
+
+              <div class="field">
+                <label for="login_admission">Admission Number</label>
+                <input id="login_admission" name="admission_no" type="text" value="{{ form_admission or '' }}" placeholder="Enter your Admission No." required />
+              </div>
+
+              <div class="field">
+                <label for="login_password">Password</label>
+                <div class="pw-wrap">
+                  <input id="login_password" name="password" type="password" placeholder="Enter your password" required />
+                  <button type="button" class="toggle-pw-btn" data-target="login_password" aria-label="Show password">Show</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gold">Sign In as Student</button>
+            </form>
+          {% endif %}
+
+          <div class="auth-footer">
+            <a href="{{ url_for('index') }}">&larr; Back to Home</a>
+            <a href="{{ url_for('staff_portal') }}">Staff Sign In &rarr;</a>
+          </div>
+        </div>
+      </section>
+    {% else %}
+      <section class="dash-wrap">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="dark-eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+              <h1 class="panel-title">Welcome, {{ student['full_name'] or student['admission_no'] }}</h1>
+              <div style="font-size: 13px; color: var(--muted);">
+                Admission No: <strong>{{ student['admission_no'] }}</strong>
+                {% if student['grade_section'] %} &bull; {{ student['grade_section'] }}{% endif %}
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <a href="{{ url_for('index') }}#post-item" class="btn btn-primary">Post Lost / Found</a>
+              <a href="{{ url_for('borrow_board') }}#share-item" class="btn btn-outline">List on Borrow &amp; Pass On</a>
+              <a href="{{ url_for('student_logout') }}" class="btn btn-outline">Sign Out</a>
+            </div>
+          </div>
+
+          {% if student['must_change_password'] %}
+            <div style="background: var(--gold-soft); border: 2px solid var(--navy); padding: 18px; margin-bottom: 20px;">
+              <strong>First-Time Password Update Required</strong>
+              <p style="margin: 6px 0 12px; font-size: 13px;">Please set a personal password to secure your student account.</p>
+              <form action="{{ url_for('student_portal') }}" method="POST" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end;">
+                <input type="hidden" name="action" value="change_password" />
+                <div>
+                  <label style="font-size: 11px; font-weight: 700;">New Password</label>
+                  <div class="pw-wrap">
+                    <input id="new_student_pw" name="new_password" type="password" minlength="6" required />
+                    <button type="button" class="toggle-pw-btn" data-target="new_student_pw">Show</button>
+                  </div>
+                </div>
+                <div>
+                  <label style="font-size: 11px; font-weight: 700;">Confirm Password</label>
+                  <div class="pw-wrap">
+                    <input id="confirm_student_pw" name="confirm_password" type="password" minlength="6" required />
+                    <button type="button" class="toggle-pw-btn" data-target="confirm_student_pw">Show</button>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Password</button>
+              </form>
+            </div>
+          {% endif %}
+
+          <div class="grid-2">
+            <div>
+              <h2 style="font-family: 'Bodoni Moda', Georgia, serif; font-size: 22px; margin-top: 0;">Recent Lost &amp; Found</h2>
+              {% if my_items and my_items|length > 0 %}
+                {% for item in my_items %}
+                  <div class="list-item">
+                    <strong>{{ item['title'] }}</strong> ({{ item['kind']|upper }} &bull; {{ item['status'] }})<br />
+                    <span style="font-size: 12px; color: var(--muted);">{{ item['location'] or 'Campus' }} &bull; {{ item['date_reported'] }}</span>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="empty-box">No Lost &amp; Found items posted yet.</div>
+              {% endif %}
+            </div>
+
+            <div>
+              <h2 style="font-family: 'Bodoni Moda', Georgia, serif; font-size: 22px; margin-top: 0;">Recent Borrow &amp; Pass On</h2>
+              {% if my_borrow and my_borrow|length > 0 %}
+                {% for post in my_borrow %}
+                  <div class="list-item">
+                    <strong>{{ post['title'] }}</strong> ({{ post['post_type'].replace('_', ' ')|upper }})<br />
+                    <span style="font-size: 12px; color: var(--muted);">By {{ post['owner_name'] }} &bull; {{ post['status'] }}</span>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="empty-box">No Borrow &amp; Pass On listings posted yet.</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+
+  <script>
     document.querySelectorAll('.toggle-pw-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const input = document.getElementById(btn.dataset.target);
-            if (!input) return;
-            const show = input.type === 'password';
-            input.type = show ? 'text' : 'password';
-            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-        });
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.getAttribute('data-target'));
+        if (!input) return;
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? 'Hide' : 'Show';
+        btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
     });
-</script>
+  </script>
 </body>
 </html>

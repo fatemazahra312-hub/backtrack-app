@@ -1,868 +1,641 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Borrow &amp; Pass On - {{ school.name }} - BACKTRACK</title>
-    <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#0F2547">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-baby-blue: #E6F2FF;
-            --bg-baby-light: #F2F8FF;
-            --card-white: #FFFFFF;
-            --navy-deep: #0F2547;
-            --navy-hover: #1A365D;
-            --butter-yellow: #F5E8AA;
-            --butter-yellow-hover: #EAD784;
-            --butter-soft: #FAF3D2;
-            --text-navy: #0F2547;
-            --text-muted: #475569;
-            --give-bg: #DCFCE7;
-            --give-text: #166534;
-            --lend-bg: #E0F2FE;
-            --lend-text: #075985;
-            --req-bg: #FEF3C7;
-            --req-text: #92400E;
-            --done-bg: #F1F5F9;
-            --done-text: #475569;
-            --font-display: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
-            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borrow &amp; Pass On — {{ school['name'] if school else 'Billabong High International School, Noida' }}</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0F2547" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F5E8AA;
+      --bg-grid: rgba(15, 37, 71, 0.06);
+      --navy: #0F2547;
+      --navy-deep: #091830;
+      --ice: #EBF4FF;
+      --ice-border: #C7DDF7;
+      --gold: #D9A726;
+      --gold-soft: #FDE99B;
+      --white: #FFFFFF;
+      --ink: #0F2547;
+      --muted: #4A5D7A;
+      --success-bg: #E6F6EC;
+      --success-ink: #135E33;
+      --error-bg: #FDECEC;
+      --error-ink: #8E1D1D;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            border-radius: 0 !important;
-            font-family: var(--font-body);
-        }
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
 
-        body {
-            background-color: var(--bg-baby-blue);
-            background-image:
-                linear-gradient(to right, rgba(15, 37, 71, 0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(15, 37, 71, 0.04) 1px, transparent 1px);
-            background-size: 28px 28px;
-            color: var(--text-navy);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      line-height: 1.5;
+    }
 
-        header {
-            background-color: var(--navy-deep);
-            color: #FFFFFF;
-            padding: 1.05rem 2rem;
-            border-bottom: 4px solid var(--butter-yellow);
-            position: relative;
-            z-index: 10;
-        }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
 
-        .nav-inner {
-            max-width: 1120px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-        }
+    .topbar {
+      background: var(--navy);
+      color: var(--white);
+      border-bottom: 2px solid var(--navy-deep);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
 
-        .brand-group {
-            display: flex;
-            align-items: center;
-            gap: 0.9rem;
-            flex-wrap: wrap;
-        }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+      flex-wrap: wrap;
+    }
 
-        .logo-lockup {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            text-decoration: none;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--white);
+    }
 
-        .logo-wordmark {
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 1.8rem;
-            letter-spacing: 0.04em;
-            line-height: 1;
-            display: flex;
-            align-items: center;
-        }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
 
-        .logo-wordmark .back {
-            color: #FFFFFF;
-        }
+    .brand-name {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+    }
 
-        .logo-wordmark .track {
-            color: var(--butter-yellow);
-        }
+    .brand-school {
+      font-size: 12px;
+      color: var(--gold-soft);
+      letter-spacing: 0.02em;
+    }
 
-        .school-pill {
-            background: var(--butter-yellow);
-            color: var(--navy-deep);
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 0.28rem 0.7rem;
-        }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
+    .nav-link {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
 
-        .header-select {
-            background-color: var(--navy-hover);
-            color: #FFFFFF;
-            border: 1.5px solid var(--butter-yellow);
-            padding: 0.54rem 0.85rem;
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border-color: var(--bg-canvas);
+    }
 
-        .btn-primary {
-            background-color: var(--butter-yellow);
-            color: var(--navy-deep);
-            font-weight: 800;
-            border: 2px solid var(--navy-deep);
-            padding: 0.62rem 1.2rem;
-            cursor: pointer;
-            font-size: 0.86rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
-            text-decoration: none;
-            display: inline-block;
-            box-shadow: 3px 3px 0 var(--navy-deep);
-        }
+    .flash-wrap {
+      margin-top: 16px;
+    }
 
-        .btn-primary:hover {
-            background-color: var(--butter-yellow-hover);
-            transform: translate(-1px, -1px);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-        }
+    .flash {
+      padding: 12px 16px;
+      border: 2px solid var(--navy);
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
 
-        .btn-staff {
-            background-color: transparent;
-            color: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.55);
-            padding: 0.56rem 0.95rem;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 700;
-            text-decoration: none;
-            display: inline-block;
-        }
+    .flash.success {
+      background: var(--success-bg);
+      color: var(--success-ink);
+    }
 
-        .btn-staff:hover {
-            background-color: rgba(255, 255, 255, 0.12);
-            border-color: var(--butter-yellow);
-            color: var(--butter-yellow);
-        }
+    .flash.error {
+      background: var(--error-bg);
+      color: var(--error-ink);
+    }
 
-        main {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem 3.5rem;
-        }
+    .page-header {
+      padding: 32px 0 24px;
+    }
 
-        .top-hero {
-            background: var(--butter-soft);
-            border: 2px solid var(--navy-deep);
-            border-top: 8px solid var(--navy-deep);
-            box-shadow: 6px 6px 0 var(--navy-deep);
-            padding: 1.6rem 1.75rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1.25rem;
-        }
+    .header-card {
+      background: var(--white);
+      border: 2px solid var(--navy);
+      box-shadow: 8px 8px 0 var(--navy);
+      padding: 28px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
 
-        .top-hero h1 {
-            font-family: var(--font-display);
-            font-size: 1.9rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            margin-bottom: 0.3rem;
-        }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
 
-        .top-hero p {
-            color: var(--text-muted);
-            font-size: 0.94rem;
-            max-width: 660px;
-        }
+    .page-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.1;
+      margin: 0 0 10px;
+      color: var(--navy);
+    }
 
-        .info-banner {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            border-left: 8px solid var(--butter-yellow);
-            padding: 0.9rem 1.2rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-        }
+    .page-copy {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0;
+      max-width: 60ch;
+    }
 
-        .info-banner strong {
-            color: var(--navy-deep);
-        }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 2px solid var(--navy);
+    }
 
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            margin-bottom: 1.75rem;
-            background: var(--card-white);
-            padding: 1rem;
-            border: 2px solid var(--navy-deep);
-            box-shadow: 4px 4px 0 var(--navy-deep);
-        }
+    .btn-primary {
+      background: var(--navy);
+      color: var(--white);
+    }
 
-        .controls input, .controls select {
-            padding: 0.65rem 0.9rem;
-            border: 1.5px solid var(--navy-deep);
-            font-size: 0.94rem;
-            color: var(--text-navy);
-            background: var(--bg-baby-light);
-        }
+    .btn-primary:hover {
+      background: var(--navy-deep);
+    }
 
-        .controls input {
-            flex: 1 1 240px;
-        }
+    .btn-secondary {
+      background: var(--ice);
+      color: var(--navy);
+    }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-            gap: 1.35rem;
-        }
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy);
+    }
 
-        .card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 4px 4px 0 var(--navy-deep);
-            transition: transform 0.12s ease, box-shadow 0.12s ease;
-        }
+    .btn-outline:hover {
+      background: var(--bg-canvas);
+    }
 
-        .card:hover {
-            transform: translate(-2px, -2px);
-            box-shadow: 6px 6px 0 var(--navy-deep);
-        }
+    .section-block {
+      margin-bottom: 30px;
+    }
 
-        .card-image-wrap {
-            width: 100%;
-            height: 190px;
-            background: var(--bg-baby-blue);
-            border-bottom: 2px solid var(--navy-deep);
-            overflow: hidden;
-            cursor: zoom-in;
-        }
+    .panel {
+      background: var(--white);
+      border: 2px solid var(--navy);
+      box-shadow: 6px 6px 0 var(--navy);
+      padding: 24px;
+    }
 
-        .card-image-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(15, 37, 71, 0.16);
+    }
 
-        .card-body {
-            padding: 1.25rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
+    .panel-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 26px;
+      margin: 4px 0 0;
+      color: var(--navy);
+    }
 
-        .card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.7rem;
-            flex-wrap: wrap;
-        }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
 
-        .badge {
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            padding: 0.22rem 0.55rem;
-            border: 1px solid var(--navy-deep);
-            letter-spacing: 0.04em;
-        }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-        .badge-giveaway {
-            background: var(--give-bg);
-            color: var(--give-text);
-        }
+    .field.span-3 {
+      grid-column: span 3;
+    }
 
-        .badge-lend {
-            background: var(--lend-bg);
-            color: var(--lend-text);
-        }
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+    }
 
-        .badge-request {
-            background: var(--req-bg);
-            color: var(--req-text);
-        }
+    input[type="text"],
+    input[type="file"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--navy);
+      background: var(--white);
+      border: 1.5px solid var(--navy);
+    }
 
-        .badge-done {
-            background: var(--done-bg);
-            color: var(--done-text);
-        }
+    .filter-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
 
-        .card-date {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
 
-        .card h3 {
-            font-family: var(--font-display);
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-            color: var(--navy-deep);
-        }
+    .item-card {
+      border: 1.5px solid var(--navy);
+      background: var(--white);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-        .card-meta {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 0.65rem;
-            font-weight: 600;
-        }
+    .item-img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      border: 1px solid var(--navy);
+      background: var(--ice);
+    }
 
-        .card-desc {
-            font-size: 0.92rem;
-            color: var(--text-navy);
-            margin-bottom: 1rem;
-            flex: 1;
-        }
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
 
-        .card-owner {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            background: var(--bg-baby-light);
-            border: 1px solid var(--navy-deep);
-            padding: 0.45rem 0.65rem;
-            margin-bottom: 0.5rem;
-        }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border: 1px solid var(--navy);
+      background: var(--ice);
+      color: var(--navy);
+    }
 
-        .card-footer {
-            border-top: 2px solid var(--navy-deep);
-            padding: 0.85rem 1.25rem;
-            background: var(--bg-baby-light);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
+    .badge.pass-on {
+      background: var(--gold-soft);
+    }
 
-        .btn-claim {
-            background: var(--butter-yellow);
-            color: var(--navy-deep);
-            border: 1.5px solid var(--navy-deep);
-            padding: 0.38rem 0.75rem;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            text-decoration: none;
-        }
+    .badge.requested,
+    .badge.handed_over {
+      background: var(--success-bg);
+      color: var(--success-ink);
+      border-color: var(--success-ink);
+    }
 
-        .btn-claim:hover {
-            background: var(--butter-yellow-hover);
-        }
+    .item-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 20px;
+      margin: 0 0 6px;
+      color: var(--navy);
+    }
 
-        .btn-delete {
-            background: #FEE2E2;
-            color: #991B1B;
-            border: 1.5px solid #991B1B;
-            padding: 0.38rem 0.65rem;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
+    .item-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
 
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 37, 71, 0.7);
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-            z-index: 50;
-        }
+    .item-meta {
+      font-size: 12px;
+      color: var(--navy);
+    }
 
-        .modal-backdrop.open {
-            display: flex;
-        }
+    .action-box {
+      border-top: 1px dashed rgba(15, 37, 71, 0.25);
+      padding-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
 
-        .modal {
-            background: var(--card-white);
-            width: 100%;
-            max-width: 500px;
-            max-height: 92vh;
-            overflow-y: auto;
-            padding: 1.75rem;
-            border: 2px solid var(--navy-deep);
-            border-top: 8px solid var(--butter-yellow);
-            box-shadow: 8px 8px 0 var(--navy-deep);
-        }
+    .empty-state {
+      background: var(--ice);
+      border: 1.5px dashed var(--navy);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--navy);
+    }
 
-        .modal h2 {
-            font-family: var(--font-display);
-            color: var(--navy-deep);
-            font-size: 1.45rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-        }
+    .footer {
+      background: var(--navy);
+      color: var(--white);
+      padding: 20px 0;
+      margin-top: 40px;
+      font-size: 13px;
+    }
 
-        .modal p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 1.2rem;
-        }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-        .form-group {
-            margin-bottom: 1rem;
-        }
+    @media (max-width: 920px) {
+      .items-grid,
+      .form-grid,
+      .filter-form {
+        grid-template-columns: 1fr;
+      }
 
-        .form-group label {
-            display: block;
-            font-size: 0.86rem;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-            color: var(--navy-deep);
-        }
-
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 0.62rem 0.75rem;
-            border: 1.5px solid var(--navy-deep);
-            font-size: 0.94rem;
-            background: var(--bg-baby-light);
-            color: var(--text-navy);
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.75rem;
-            margin-top: 1.25rem;
-        }
-
-        .btn-cancel {
-            background: #FFFFFF;
-            border: 1.5px solid var(--navy-deep);
-            padding: 0.6rem 1.05rem;
-            cursor: pointer;
-            color: var(--navy-deep);
-            font-weight: 700;
-        }
-
-        .lightbox-img {
-            max-width: 92vw;
-            max-height: 86vh;
-            border: 3px solid var(--butter-yellow);
-        }
-    </style>
+      .field.span-3 {
+        grid-column: span 1;
+      }
+    }
+  </style>
 </head>
-<body data-school-slug="{{ school.slug }}" data-school-name="{{ school.name }}">
-
-<header>
-    <div class="nav-inner">
-        <div class="brand-group">
-            <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
-                <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
-                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
-                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <path d="M10 34H22C24.5 34 26.8 33 28.4 31.3"
-                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
-                          stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                    <rect x="28.5" y="28.5" width="8" height="8" fill="#F5E8AA"/>
-                </svg>
-                <div class="logo-wordmark">
-                    <span class="back">BACK</span><span class="track">TRACK</span>
-                </div>
-            </a>
-            <span class="school-pill">{{ school.name }}</span>
-        </div>
-
-        <div class="header-actions">
-            <a href="/s/{{ school.slug }}" class="btn-staff">Lost &amp; Found</a>
-            <select class="header-select" id="headerSchoolSelect" aria-label="Switch School">
-                {% for s in schools %}
-                    <option value="{{ s.slug }}" {% if s.slug == school.slug %}selected{% endif %}>{{ s.name }}</option>
-                {% endfor %}
-            </select>
-            <button type="button" class="btn-primary" id="newBorrowBtn">+ Post Book or Game</button>
-        </div>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">B</span>
+        <span>
+          <span class="brand-name">BACKTRACK</span><br />
+          <span class="brand-school">{{ school['name'] if school else 'Billabong High International School, Noida' }}</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{{ url_for('index') }}" class="nav-link">Lost &amp; Found</a>
+        <a href="{{ url_for('borrow_board') }}" class="nav-link active">Borrow &amp; Pass On</a>
+        <a href="#share-item" class="nav-link">List an Item</a>
+        <a href="{{ url_for('student_portal') }}" class="nav-link">Student</a>
+        <a href="{{ url_for('staff_portal') }}" class="nav-link">Staff</a>
+      </nav>
     </div>
-</header>
+  </header>
 
-<main>
-    <section class="top-hero">
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="page-header">
+      <div class="header-card">
         <div>
-            <h1>Borrow &amp; Pass On</h1>
-            <p>
-                Pass on finished textbooks or one-time DVD games for juniors to keep, lend books for 1 to 2 weeks, or request what you need for {{ school.name }}.
-            </p>
+          <div class="eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+          <h1 class="page-title">Borrow &amp; Pass On</h1>
+          <p class="page-copy">
+            Lend calculators, lab coats, art supplies, or textbooks for a few days—or pass on study gear you no longer need to fellow students.
+          </p>
         </div>
-        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-            <button type="button" class="btn-primary" id="heroPostBtn">+ Share or Request</button>
-            <a href="/student?school={{ school.slug }}&next=borrow" class="btn-cancel" style="text-decoration:none;">Student Sign In</a>
+        <div>
+          <a href="#share-item" class="btn btn-primary">+ List Item to Borrow or Pass On</a>
         </div>
+      </div>
     </section>
 
-    <div class="info-banner" id="borrowBanner">
-        <span><strong>{{ school.name }} Share Board:</strong> Sign in as a student or staff member to post a book/game or claim an item.</span>
-    </div>
+    <!-- Share Item Form -->
+    <section id="share-item" class="section-block">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Peer Exchange</div>
+            <h2 class="panel-title">List an Item</h2>
+          </div>
+          <a href="{{ url_for('index') }}" class="btn btn-outline">&larr; Back to Lost &amp; Found</a>
+        </div>
 
-    <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search books, guides, DVD games, or class...">
-        <select id="typeFilter">
-            <option value="all">All Types</option>
-            <option value="giveaway">Pass On (Keep)</option>
-            <option value="lend">Borrow (1-2 Weeks)</option>
-            <option value="request">Looking For</option>
-        </select>
-        <select id="statusFilter">
-            <option value="all">All Statuses</option>
-            <option value="available">Available / Open</option>
-            <option value="borrowed">Borrowed</option>
-            <option value="claimed">Passed On / Claimed</option>
-        </select>
-    </div>
+        <form action="{{ url_for('create_borrow_post') }}" method="POST" enctype="multipart/form-data" class="form-grid">
+          <div class="field">
+            <label for="post_type">Listing Option</label>
+            <select id="post_type" name="post_type">
+              <option value="borrow">Borrow (Return after use)</option>
+              <option value="pass_on">Pass On (Keep permanently)</option>
+            </select>
+          </div>
 
-    <div class="grid" id="borrowGrid"></div>
-</main>
+          <div class="field">
+            <label for="title">Item Name</label>
+            <input id="title" name="title" type="text" placeholder="e.g. Scientific Calculator, Geometry Box, Lab Coat" required />
+          </div>
 
-<div class="modal-backdrop" id="borrowModal">
-    <div class="modal">
-        <h2>Post to Borrow &amp; Pass On</h2>
-        <p>Share a book or game or post a request for {{ school.name }}.</p>
-        <form id="borrowForm">
-            <div class="form-group">
-                <label>Post Type</label>
-                <select id="postType">
-                    <option value="giveaway">Pass On to Keep (Free)</option>
-                    <option value="lend">Lend for 1-2 Weeks</option>
-                    <option value="request">Request a Book or Game</option>
-                </select>
-            </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option value="Books & Study">Books &amp; Study</option>
+              <option value="Calculators & Electronics">Calculators &amp; Electronics</option>
+              <option value="Lab & Art Gear">Lab &amp; Art Gear</option>
+              <option value="Sports & House Gear">Sports &amp; House Gear</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
 
-            <div class="form-group">
-                <label>Title</label>
-                <input type="text" id="borrowTitle" placeholder="e.g., Class 10 Science Guide or Chess Set" required>
-            </div>
+          <div class="field">
+            <label for="condition_label">Condition</label>
+            <select id="condition_label" name="condition_label">
+              <option value="Like New">Like New</option>
+              <option value="Good" selected>Good</option>
+              <option value="Usable">Usable</option>
+            </select>
+          </div>
 
-            <div class="form-group">
-                <label>Category</label>
-                <select id="borrowCategory">
-                    <option value="Textbooks & Guides">Textbooks &amp; Guides</option>
-                    <option value="Novels & Reading">Novels &amp; Reading</option>
-                    <option value="Board & DVD Games">Board &amp; DVD Games</option>
-                    <option value="Lab & Study Gear">Lab &amp; Study Gear</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
+          <div class="field">
+            <label for="duration_label">Borrow Duration</label>
+            <select id="duration_label" name="duration_label">
+              <option value="1 Day">1 Day</option>
+              <option value="3 Days">3 Days</option>
+              <option value="1 Week" selected>1 Week</option>
+              <option value="1 Term">1 Term</option>
+              <option value="Pass On (Keep)">Pass On (Keep)</option>
+            </select>
+          </div>
 
-            <div class="form-group">
-                <label>Duration / Terms</label>
-                <select id="borrowDuration">
-                    <option value="Keep Forever">Keep Forever</option>
-                    <option value="1 Week">1 Week</option>
-                    <option value="2 Weeks">2 Weeks</option>
-                    <option value="Until Exam">Until Exam</option>
-                </select>
-            </div>
+          <div class="field">
+            <label for="image">Photo (Optional)</label>
+            <input id="image" name="image" type="file" accept="image/*" />
+          </div>
 
-            <div class="form-group">
-                <label>Condition</label>
-                <select id="borrowCondition">
-                    <option value="Like New">Like New</option>
-                    <option value="Good">Good</option>
-                    <option value="Fair (Marked/Used)">Fair (Marked/Used)</option>
-                </select>
-            </div>
+          <div class="field">
+            <label for="owner_name">Your Name</label>
+            <input id="owner_name" name="owner_name" type="text" placeholder="Your full name" required />
+          </div>
 
-            <div class="form-group">
-                <label>Details &amp; Handover Note</label>
-                <textarea id="borrowDesc" rows="2" placeholder="Edition, chapters, disc condition, or lunch break handover spot..." required></textarea>
-            </div>
+          <div class="field">
+            <label for="owner_grade">Grade &amp; Section</label>
+            <input id="owner_grade" name="owner_grade" type="text" placeholder="e.g. Grade 10 B" />
+          </div>
 
-            <div class="form-group">
-                <label>Your Admission No. / Name &amp; Class</label>
-                <input type="text" id="borrowOwner" placeholder="e.g., ADM-1042 | Aarav Sharma, Class 10-B">
-            </div>
+          <div class="field">
+            <label for="owner_contact">Pickup Spot / Contact</label>
+            <input id="owner_contact" name="owner_contact" type="text" placeholder="e.g. Library desk during break" />
+          </div>
 
-            <div class="form-group">
-                <label>Photo (Optional)</label>
-                <input type="file" id="borrowPhoto" accept="image/png, image/jpeg, image/webp, image/gif">
-            </div>
+          <div class="field span-3">
+            <label for="description">Notes</label>
+            <input id="description" name="description" type="text" placeholder="Edition, size, or any care instructions" />
+          </div>
 
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" id="cancelBorrowBtn">Cancel</button>
-                <button type="submit" class="btn-primary">Publish Post</button>
-            </div>
+          <div class="field span-3">
+            <button type="submit" class="btn btn-primary">Publish Listing</button>
+          </div>
         </form>
+      </div>
+    </section>
+
+    <!-- Active Borrow & Pass On Board -->
+    <section class="section-block">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Available on Campus</div>
+            <h2 class="panel-title">Borrow &amp; Pass On Listings</h2>
+          </div>
+        </div>
+
+        <form action="{{ url_for('borrow_board') }}" method="GET" class="filter-form">
+          <input type="text" name="q" value="{{ q or '' }}" placeholder="Search books, calculators, lab gear..." aria-label="Search listings" />
+          <select name="type" aria-label="Filter by listing type">
+            <option value="">All Options</option>
+            <option value="borrow" {% if selected_type == 'borrow' %}selected{% endif %}>Borrow</option>
+            <option value="pass_on" {% if selected_type == 'pass_on' %}selected{% endif %}>Pass On</option>
+          </select>
+          <select name="category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            {% for cat in ['Books & Study', 'Calculators & Electronics', 'Lab & Art Gear', 'Sports & House Gear', 'Other'] %}
+              <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-secondary">Filter</button>
+        </form>
+
+        {% if posts and posts|length > 0 %}
+          <div class="items-grid">
+            {% for post in posts %}
+              <article class="item-card">
+                <div>
+                  {% if post['image_url'] %}
+                    <img src="{{ post['image_url'] }}" alt="{{ post['title'] }}" class="item-img" />
+                  {% endif %}
+                  <div class="badge-row" style="margin-top: 10px;">
+                    <span class="badge {% if post['post_type'] == 'pass_on' %}pass-on{% endif %}">
+                      {{ 'Pass On' if post['post_type'] == 'pass_on' else 'Borrow' }}
+                    </span>
+                    <span class="badge">{{ post['category'] }}</span>
+                    <span class="badge {{ post['status'] }}">{{ post['status'].replace('_', ' ') }}</span>
+                  </div>
+                  <h3 class="item-title">{{ post['title'] }}</h3>
+                  {% if post['description'] %}
+                    <p class="item-desc">{{ post['description'] }}</p>
+                  {% endif %}
+                  <div class="item-meta">
+                    <div><strong>Condition:</strong> {{ post['condition_label'] }} &bull; <strong>Duration:</strong> {{ post['duration_label'] }}</div>
+                    <div><strong>Listed by:</strong> {{ post['owner_name'] }}{% if post['owner_grade'] %} ({{ post['owner_grade'] }}){% endif %}</div>
+                    {% if post['owner_contact'] %}<div><strong>Pickup:</strong> {{ post['owner_contact'] }}</div>{% endif %}
+                  </div>
+                </div>
+
+                {% if post['status'] == 'available' %}
+                  <form action="{{ url_for('request_borrow_post', post_id=post['id']) }}" method="POST" class="action-box">
+                    <input type="text" name="requester_name" placeholder="Your name" required />
+                    <input type="text" name="requester_grade" placeholder="Grade &amp; section" />
+                    <button type="submit" class="btn btn-outline">
+                      {{ 'Request to Take' if post['post_type'] == 'pass_on' else 'Request to Borrow' }}
+                    </button>
+                  </form>
+                {% else %}
+                  <div class="action-box">
+                    <div class="item-meta">
+                      <strong>Requested by:</strong> {{ post['requester_name'] }}{% if post['requester_grade'] %} ({{ post['requester_grade'] }}){% endif %}
+                    </div>
+                    <form action="{{ url_for('update_borrow_status', post_id=post['id']) }}" method="POST">
+                      <input type="hidden" name="status" value="available" />
+                      <button type="submit" class="btn btn-secondary">Mark Available Again</button>
+                    </form>
+                  </div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <strong>No listings posted yet.</strong><br />
+            Be the first at {{ school['name'] if school else 'Billabong High International School, Noida' }} to list an item above.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>BACKTRACK &bull; {{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+      <div>Lost &amp; Found &bull; Borrow &amp; Pass On</div>
     </div>
-</div>
-
-<div class="modal-backdrop" id="lightboxModal">
-    <img id="lightboxImg" class="lightbox-img" src="" alt="Item preview">
-</div>
-
-<script>
-    const SCHOOL_SLUG = document.body.dataset.schoolSlug || '';
-    const SCHOOL_NAME = document.body.dataset.schoolName || '';
-    let borrowList = [];
-    let isAdmin = false;
-    let activeStudentInfo = '';
-    let activeStudentAdm = '';
-
-    async function init() {
-        document.getElementById('headerSchoolSelect').addEventListener('change', (e) => {
-            if (e.target.value && e.target.value !== SCHOOL_SLUG) {
-                window.location.href = `/s/${encodeURIComponent(e.target.value)}/borrow`;
-            }
-        });
-
-        document.getElementById('newBorrowBtn').addEventListener('click', openBorrowModal);
-        document.getElementById('heroPostBtn').addEventListener('click', openBorrowModal);
-        document.getElementById('cancelBorrowBtn').addEventListener('click', () => closeModal('borrowModal'));
-        document.getElementById('borrowForm').addEventListener('submit', submitBorrow);
-        document.getElementById('searchInput').addEventListener('input', renderBorrow);
-        document.getElementById('typeFilter').addEventListener('change', renderBorrow);
-        document.getElementById('statusFilter').addEventListener('change', renderBorrow);
-        document.getElementById('lightboxModal').addEventListener('click', () => closeModal('lightboxModal'));
-
-        try {
-            const res = await fetch(`/api/auth/status?school=${encodeURIComponent(SCHOOL_SLUG)}`);
-            if (res.ok) {
-                const auth = await res.json();
-                isAdmin = Boolean(auth.is_admin);
-                activeStudentAdm = auth.student_admission_no || '';
-                const nameClass = auth.student_name_class || '';
-                activeStudentInfo = [activeStudentAdm, nameClass].filter(Boolean).join(' | ');
-            }
-        } catch (err) {
-            console.error('Auth check failed:', err);
-        }
-
-        const banner = document.getElementById('borrowBanner');
-        if (isAdmin) {
-            banner.innerHTML = `<span><strong>${escapeHtml(SCHOOL_NAME)} Staff Mode:</strong> You can post, claim, mark returned, or remove any listing.</span>`;
-        } else if (activeStudentInfo) {
-            banner.innerHTML = `<span>Signed in as <strong>${escapeHtml(activeStudentInfo)}</strong> &bull; Post books/games or claim open items for ${escapeHtml(SCHOOL_NAME)}.</span>`;
-        }
-
-        await loadBorrow();
-    }
-
-    function openBorrowModal() {
-        document.getElementById('borrowForm').reset();
-        if (activeStudentInfo) {
-            document.getElementById('borrowOwner').value = activeStudentInfo;
-        }
-        openModal('borrowModal');
-    }
-
-    async function loadBorrow() {
-        const res = await fetch(`/api/borrow?school=${encodeURIComponent(SCHOOL_SLUG)}`);
-        if (res.ok) {
-            borrowList = await res.json();
-            renderBorrow();
-        }
-    }
-
-    function renderBorrow() {
-        const q = document.getElementById('searchInput').value.trim().toLowerCase();
-        const typeVal = document.getElementById('typeFilter').value;
-        const statusVal = document.getElementById('statusFilter').value;
-        const grid = document.getElementById('borrowGrid');
-
-        const filtered = borrowList.filter((item) => {
-            const matchesType = typeVal === 'all' || item.post_type === typeVal;
-            const matchesStatus = statusVal === 'all' || item.status === statusVal;
-            const hay = [item.title, item.category, item.duration, item.condition, item.description, item.owner_info]
-                .filter(Boolean).join(' ').toLowerCase();
-            return matchesType && matchesStatus && (!q || hay.includes(q));
-        });
-
-        if (!filtered.length) {
-            grid.innerHTML = `<p style="color: var(--text-muted);">No items match your filters yet.</p>`;
-            return;
-        }
-
-        grid.innerHTML = filtered.map((item) => {
-            const typeBadgeClass = item.post_type === 'giveaway'
-                ? 'badge-giveaway'
-                : item.post_type === 'lend'
-                    ? 'badge-lend'
-                    : 'badge-request';
-            const typeLabel = item.post_type === 'giveaway'
-                ? 'Pass On (Keep)'
-                : item.post_type === 'lend'
-                    ? 'Borrow (1-2 Wks)'
-                    : 'Request';
-
-            const statusBadge = item.status === 'available'
-                ? `<span class="badge ${typeBadgeClass}">${typeLabel}</span>`
-                : `<span class="badge badge-done">${item.status === 'borrowed' ? 'Borrowed' : 'Claimed'}</span>`;
-
-            const isOwner = Boolean(activeStudentAdm) &&
-                (item.owner_admission_no || '').toLowerCase() === activeStudentAdm.toLowerCase();
-            const canManage = isAdmin || isOwner;
-
-            let actionHtml = '';
-            if (item.status === 'available') {
-                const actionLabel = item.post_type === 'lend'
-                    ? 'Borrow Item'
-                    : item.post_type === 'request'
-                        ? 'Offer Item'
-                        : 'Claim Item';
-                actionHtml += `<button type="button" class="btn-claim" onclick="doBorrowAction(${item.id}, 'claim')">${actionLabel}</button>`;
-            } else if (canManage) {
-                actionHtml += `<button type="button" class="btn-claim" onclick="doBorrowAction(${item.id}, 'return')">Mark Open</button>`;
-            }
-            if (canManage) {
-                actionHtml += `<button type="button" class="btn-delete" onclick="deleteBorrow(${item.id})">Delete</button>`;
-            }
-
-            const photoHtml = item.image_url
-                ? `<div class="card-image-wrap" onclick="openLightbox('${escapeAttr(item.image_url)}')">
-                        <img src="${escapeAttr(item.image_url)}" alt="${escapeAttr(item.title)}">
-                   </div>`
-                : '';
-
-            const claimedNote = item.claimed_by
-                ? `<div class="card-owner"><strong>Taken by:</strong> ${escapeHtml(item.claimed_by)}</div>`
-                : '';
-
-            return `
-                <article class="card">
-                    ${photoHtml}
-                    <div class="card-body">
-                        <div class="card-top">
-                            ${statusBadge}
-                            <span class="card-date">${escapeHtml(item.date || '')}</span>
-                        </div>
-                        <h3>${escapeHtml(item.title)}</h3>
-                        <div class="card-meta">${escapeHtml(item.category)} &bull; ${escapeHtml(item.duration)} &bull; ${escapeHtml(item.condition)}</div>
-                        <p class="card-desc">${escapeHtml(item.description)}</p>
-                        <div class="card-owner"><strong>Posted by:</strong> ${escapeHtml(item.owner_info)}</div>
-                        ${claimedNote}
-                    </div>
-                    <div class="card-footer">
-                        <span>${item.status === 'available' ? 'Open' : 'Closed'}</span>
-                        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">${actionHtml}</div>
-                    </div>
-                </article>
-            `;
-        }).join('');
-    }
-
-    async function submitBorrow(e) {
-        e.preventDefault();
-        const fd = new FormData();
-        fd.append('school', SCHOOL_SLUG);
-        fd.append('post_type', document.getElementById('postType').value);
-        fd.append('title', document.getElementById('borrowTitle').value.trim());
-        fd.append('category', document.getElementById('borrowCategory').value);
-        fd.append('duration', document.getElementById('borrowDuration').value);
-        fd.append('condition', document.getElementById('borrowCondition').value);
-        fd.append('description', document.getElementById('borrowDesc').value.trim());
-        fd.append('owner_info', document.getElementById('borrowOwner').value.trim());
-
-        const photo = document.getElementById('borrowPhoto').files[0];
-        if (photo) fd.append('photo', photo);
-
-        const res = await fetch('/api/borrow', { method: 'POST', body: fd });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-            closeModal('borrowModal');
-            await loadBorrow();
-        } else {
-            alert(data.error || 'Please sign in as a student or staff member first.');
-        }
-    }
-
-    async function doBorrowAction(id, action) {
-        const res = await fetch(`/api/borrow/${id}/action`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ school: SCHOOL_SLUG, action })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-            await loadBorrow();
-        } else {
-            alert(data.error || 'Could not update item.');
-        }
-    }
-
-    async function deleteBorrow(id) {
-        const res = await fetch(`/api/borrow/${id}?school=${encodeURIComponent(SCHOOL_SLUG)}`, {
-            method: 'DELETE'
-        });
-        if (res.ok) {
-            await loadBorrow();
-        }
-    }
-
-    function openLightbox(url) {
-        document.getElementById('lightboxImg').src = url;
-        openModal('lightboxModal');
-    }
-
-    function openModal(id) {
-        document.getElementById(id).classList.add('open');
-    }
-
-    function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
-    }
-
-    function escapeHtml(str) {
-        return String(str ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str) {
-        return escapeHtml(str);
-    }
-
-    init();
-</script>
+  </footer>
 </body>
 </html>

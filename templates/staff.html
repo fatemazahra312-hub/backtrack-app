@@ -1,478 +1,715 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff Portal - BACKTRACK</title>
-    <meta name="theme-color" content="#0F2547">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-baby-blue: #E6F2FF;
-            --bg-baby-light: #F2F8FF;
-            --card-white: #FFFFFF;
-            --navy-deep: #0F2547;
-            --navy-hover: #1A365D;
-            --butter-yellow: #F5E8AA;
-            --butter-yellow-hover: #EAD784;
-            --butter-soft: #FAF3D2;
-            --text-navy: #0F2547;
-            --text-muted: #475569;
-            --error-bg: #FEE2E2;
-            --error-text: #991B1B;
-            --info-bg: #E0F2FE;
-            --info-text: #075985;
-            --font-display: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
-            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            border-radius: 0 !important;
-            font-family: var(--font-body);
-        }
-
-        body {
-            background-color: var(--bg-baby-blue);
-            background-image:
-                linear-gradient(to right, rgba(15, 37, 71, 0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(15, 37, 71, 0.04) 1px, transparent 1px);
-            background-size: 28px 28px;
-            color: var(--text-navy);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-
-        header {
-            background-color: var(--navy-deep);
-            color: #FFFFFF;
-            padding: 1.05rem 2rem;
-            border-bottom: 4px solid var(--butter-yellow);
-        }
-
-        .nav-inner {
-            max-width: 1120px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .logo-lockup {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            text-decoration: none;
-        }
-
-        .logo-wordmark {
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 1.8rem;
-            letter-spacing: 0.04em;
-            line-height: 1;
-            display: flex;
-            align-items: center;
-        }
-
-        .logo-wordmark .back {
-            color: #FFFFFF;
-        }
-
-        .logo-wordmark .track {
-            color: var(--butter-yellow);
-        }
-
-        .btn-back {
-            background: transparent;
-            color: #FFFFFF;
-            border: 1.5px solid rgba(255, 255, 255, 0.55);
-            padding: 0.54rem 0.95rem;
-            font-size: 0.85rem;
-            font-weight: 700;
-            text-decoration: none;
-        }
-
-        .btn-back:hover {
-            border-color: var(--butter-yellow);
-            color: var(--butter-yellow);
-        }
-
-        main {
-            max-width: 520px;
-            margin: 2.25rem auto;
-            padding: 0 1.25rem 3rem;
-        }
-
-        .portal-card {
-            background: var(--card-white);
-            border: 2px solid var(--navy-deep);
-            border-top: 8px solid var(--butter-yellow);
-            box-shadow: 6px 6px 0 var(--navy-deep);
-            padding: 1.85rem;
-        }
-
-        .portal-card h1 {
-            font-family: var(--font-display);
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--navy-deep);
-            margin-bottom: 0.3rem;
-        }
-
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 0.92rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .mode-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            margin-bottom: 1.35rem;
-        }
-
-        .mode-tab {
-            text-align: center;
-            padding: 0.6rem 0.75rem;
-            font-size: 0.84rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            text-decoration: none;
-            border: 2px solid var(--navy-deep);
-            background: var(--bg-baby-light);
-            color: var(--navy-deep);
-            cursor: pointer;
-        }
-
-        .mode-tab.active {
-            background: var(--butter-yellow);
-        }
-
-        .alert {
-            padding: 0.75rem 0.9rem;
-            border: 1.5px solid var(--navy-deep);
-            margin-bottom: 1.1rem;
-            font-size: 0.88rem;
-            font-weight: 600;
-        }
-
-        .alert-error {
-            background: var(--error-bg);
-            color: var(--error-text);
-            border-color: var(--error-text);
-        }
-
-        .alert-info {
-            background: var(--info-bg);
-            color: var(--info-text);
-            border-color: var(--info-text);
-        }
-
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 0.86rem;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-            color: var(--navy-deep);
-        }
-
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 0.65rem 0.75rem;
-            border: 1.5px solid var(--navy-deep);
-            font-size: 0.94rem;
-            background: var(--bg-baby-light);
-            color: var(--text-navy);
-        }
-
-        .password-wrap {
-            display: flex;
-            align-items: stretch;
-        }
-
-        .password-wrap input {
-            flex: 1;
-            border-right: none;
-        }
-
-        .toggle-pw-btn {
-            background: var(--butter-soft);
-            color: var(--navy-deep);
-            border: 1.5px solid var(--navy-deep);
-            padding: 0 0.75rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .toggle-pw-btn:hover,
-        .toggle-pw-btn[aria-pressed="true"] {
-            background: var(--butter-yellow);
-        }
-
-        .eye-slash {
-            display: none;
-        }
-
-        .toggle-pw-btn[aria-pressed="true"] .eye-slash {
-            display: inline;
-        }
-
-        .btn-submit {
-            width: 100%;
-            background-color: var(--butter-yellow);
-            color: var(--navy-deep);
-            font-weight: 800;
-            border: 2px solid var(--navy-deep);
-            padding: 0.72rem 1.25rem;
-            cursor: pointer;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            box-shadow: 3px 3px 0 var(--navy-deep);
-            margin-top: 0.35rem;
-        }
-
-        .btn-submit:hover {
-            background-color: var(--butter-yellow-hover);
-        }
-
-        .helper-note {
-            margin-top: 1.1rem;
-            padding-top: 0.95rem;
-            border-top: 1.5px solid var(--navy-deep);
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-    </style>
-</head>
-<body>
-
-<header>
-    <div class="nav-inner">
-        <a href="/" class="logo-lockup" aria-label="BACKTRACK Home">
-            <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 12V6H22C26.4183 6 30 9.58172 30 14C30 18.4183 26.4183 22 22 22H16C12.6863 22 10 24.6863 10 28V34"
-                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <path d="M16 11H21.5C23.433 11 25 12.567 25 14.5C25 16.433 23.433 18 21.5 18H16C10.4772 18 6 22.4772 6 28V34"
-                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <path d="M10 34H22C24.5 34 26.8 33 28.4 31.3"
-                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <path d="M31.2 26.5C31.7 25.1 31.8 23.5 31.3 22"
-                      stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="square"/>
-                <rect x="28.5" y="28.5" width="8" height="8" fill="#F5E8AA"/>
-            </svg>
-            <div class="logo-wordmark">
-                <span class="back">BACK</span><span class="track">TRACK</span>
-            </div>
-        </a>
-        <a href="/s/{{ selected_slug }}" class="btn-back" id="backToBoardLink">Back to Board</a>
-    </div>
-</header>
-
-<main>
-    <div class="portal-card">
-        <h1>Staff Portal</h1>
-        <p class="subtitle">Log found items with photos, mark items returned, and moderate school boards.</p>
-
-        <div class="mode-tabs">
-            <a href="/staff?school={{ selected_slug }}&mode=login"
-               id="tabLogin"
-               class="mode-tab {% if mode != 'register' %}active{% endif %}">Staff Sign In</a>
-            <a href="/staff?school={{ selected_slug }}&mode=register"
-               id="tabRegister"
-               class="mode-tab {% if mode == 'register' %}active{% endif %}">Register Staff</a>
-        </div>
-
-        {% if error_msg %}
-            <div class="alert alert-error">{{ error_msg }}</div>
-        {% endif %}
-        {% if info_msg %}
-            <div class="alert alert-info">{{ info_msg }}</div>
-        {% endif %}
-
-        <form method="POST" action="/staff" autocomplete="off">
-            <input type="hidden" name="action" id="formAction" value="{{ 'register' if mode == 'register' else 'login' }}">
-
-            <div class="form-group">
-                <label for="schoolSelect">School</label>
-                <select name="school" id="schoolSelect" required>
-                    {% for s in schools %}
-                        <option value="{{ s.slug }}" {% if s.slug == selected_slug %}selected{% endif %}>{{ s.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="staffId">Staff ID</label>
-                <input type="text"
-                       name="staff_id"
-                       id="staffId"
-                       placeholder="e.g., STF-101"
-                       value="{{ request.form.get('staff_id', '') }}"
-                       required>
-            </div>
-
-            <div id="registerFields">
-                <div class="form-group">
-                    <label for="staffName">Full Name</label>
-                    <input type="text"
-                           name="staff_name"
-                           id="staffName"
-                           placeholder="e.g., Meera Nair"
-                           value="{{ request.form.get('staff_name', '') }}">
-                </div>
-
-                <div class="form-group">
-                    <label for="regCode">School Staff Passcode</label>
-                    <div class="password-wrap">
-                        <input type="password" name="registration_code" id="regCode" placeholder="Enter school staff code">
-                        <button type="button" class="toggle-pw-btn" data-target="regCode" aria-pressed="false" aria-label="Toggle passcode visibility">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                                <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="regPassword">Create Password (min 6 chars)</label>
-                    <div class="password-wrap">
-                        <input type="password" name="password" id="regPassword" placeholder="Create password">
-                        <button type="button" class="toggle-pw-btn" data-target="regPassword" aria-pressed="false" aria-label="Toggle password visibility">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                                <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm Password</label>
-                    <div class="password-wrap">
-                        <input type="password" name="confirm_password" id="confirmPassword" placeholder="Repeat password">
-                        <button type="button" class="toggle-pw-btn" data-target="confirmPassword" aria-pressed="false" aria-label="Toggle confirm password visibility">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                                <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div id="loginFields">
-                <div class="form-group">
-                    <label for="loginPassword">Password or School Staff Passcode</label>
-                    <div class="password-wrap">
-                        <input type="password" name="password" id="loginPassword" placeholder="Enter password or staff passcode">
-                        <button type="button" class="toggle-pw-btn" data-target="loginPassword" aria-pressed="false" aria-label="Toggle password visibility">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                                <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-submit" id="submitBtn">
-                {{ 'Create Staff Account' if mode == 'register' else 'Sign In as Staff' }}
-            </button>
-        </form>
-
-        <div class="helper-note">
-            Default school staff passcode: <strong>backtrack-staff-2026</strong> (unless overridden via <code>ADMIN_PASSWORD</code>).
-        </div>
-    </div>
-</main>
-
-<script>
-    const schoolSelect = document.getElementById('schoolSelect');
-    const backLink = document.getElementById('backToBoardLink');
-    const tabLogin = document.getElementById('tabLogin');
-    const tabRegister = document.getElementById('tabRegister');
-    const formAction = document.getElementById('formAction');
-    const registerFields = document.getElementById('registerFields');
-    const loginFields = document.getElementById('loginFields');
-    const submitBtn = document.getElementById('submitBtn');
-
-    const staffNameInput = document.getElementById('staffName');
-    const regCodeInput = document.getElementById('regCode');
-    const regPasswordInput = document.getElementById('regPassword');
-    const confirmPasswordInput = document.getElementById('confirmPassword');
-    const loginPasswordInput = document.getElementById('loginPassword');
-
-    function setMode(nextMode) {
-        const isReg = nextMode === 'register';
-        formAction.value = isReg ? 'register' : 'login';
-        tabLogin.classList.toggle('active', !isReg);
-        tabRegister.classList.toggle('active', isReg);
-        registerFields.style.display = isReg ? 'block' : 'none';
-        loginFields.style.display = isReg ? 'none' : 'block';
-        submitBtn.textContent = isReg ? 'Create Staff Account' : 'Sign In as Staff';
-
-        staffNameInput.disabled = !isReg;
-        regCodeInput.disabled = !isReg;
-        regPasswordInput.disabled = !isReg;
-        confirmPasswordInput.disabled = !isReg;
-        loginPasswordInput.disabled = isReg;
-
-        regCodeInput.required = isReg;
-        regPasswordInput.required = isReg;
-        confirmPasswordInput.required = isReg;
-        loginPasswordInput.required = !isReg;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Portal — {{ school['name'] if school else 'Billabong High International School, Noida' }}</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0F2547" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F5E8AA;
+      --bg-grid: rgba(15, 37, 71, 0.06);
+      --navy: #0F2547;
+      --navy-deep: #091830;
+      --ice: #EBF4FF;
+      --ice-border: #C7DDF7;
+      --gold: #D9A726;
+      --gold-soft: #FDE99B;
+      --white: #FFFFFF;
+      --ink: #0F2547;
+      --muted: #4A5D7A;
+      --success-bg: #E6F6EC;
+      --success-ink: #135E33;
+      --error-bg: #FDECEC;
+      --error-ink: #8E1D1D;
     }
 
-    tabLogin.addEventListener('click', (e) => {
-        e.preventDefault();
-        setMode('login');
-    });
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
 
-    tabRegister.addEventListener('click', (e) => {
-        e.preventDefault();
-        setMode('register');
-    });
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      line-height: 1.5;
+    }
 
-    schoolSelect.addEventListener('change', (e) => {
-        const slug = e.target.value;
-        backLink.href = `/s/${encodeURIComponent(slug)}`;
-        tabLogin.href = `/staff?school=${encodeURIComponent(slug)}&mode=login`;
-        tabRegister.href = `/staff?school=${encodeURIComponent(slug)}&mode=register`;
-    });
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
 
+    .topbar {
+      background: var(--navy);
+      color: var(--white);
+      border-bottom: 2px solid var(--navy-deep);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--white);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-name {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-school {
+      font-size: 12px;
+      color: var(--gold-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border-color: var(--bg-canvas);
+    }
+
+    .flash-wrap {
+      margin-top: 16px;
+    }
+
+    .flash {
+      padding: 12px 16px;
+      border: 2px solid var(--navy);
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .flash.success {
+      background: var(--success-bg);
+      color: var(--success-ink);
+    }
+
+    .flash.error {
+      background: var(--error-bg);
+      color: var(--error-ink);
+    }
+
+    .auth-wrap {
+      max-width: 540px;
+      margin: 40px auto;
+    }
+
+    .auth-card {
+      background: var(--navy);
+      color: var(--white);
+      border: 2px solid var(--navy-deep);
+      box-shadow: 8px 8px 0 var(--gold-soft);
+      padding: 32px 28px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+    }
+
+    .auth-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 0 0 8px;
+      color: var(--white);
+    }
+
+    .auth-sub {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.84);
+      margin: 0 0 22px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .mode-tab {
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1.5px solid var(--white);
+      color: var(--white);
+      background: transparent;
+    }
+
+    .mode-tab.active {
+      background: var(--white);
+      color: var(--navy);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .auth-card label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--navy);
+      background: var(--white);
+      border: 1.5px solid var(--navy);
+    }
+
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .pw-wrap input {
+      padding-right: 72px;
+    }
+
+    .toggle-pw-btn {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      padding: 0 12px;
+      background: var(--ice);
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .toggle-pw-btn:hover {
+      background: var(--bg-canvas);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 2px solid var(--navy);
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 14px;
+      background: var(--bg-canvas);
+      color: var(--navy);
+      border-color: var(--white);
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-soft);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-secondary {
+      background: var(--ice);
+      color: var(--navy);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy);
+    }
+
+    .btn-danger {
+      background: var(--error-bg);
+      color: var(--error-ink);
+      border-color: var(--error-ink);
+    }
+
+    .auth-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .auth-footer a {
+      color: var(--gold-soft);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Staff Dashboard */
+    .dash-wrap {
+      margin: 32px 0;
+      display: grid;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 2px solid var(--navy);
+      box-shadow: 6px 6px 0 var(--navy);
+      padding: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(15, 37, 71, 0.16);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-family: 'Bodoni Moda', Georgia, serif;
+      font-size: 26px;
+      margin: 0;
+      color: var(--navy);
+    }
+
+    .dark-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--navy);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--ice);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+
+    .inline-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .empty-box {
+      border: 1.5px dashed var(--navy);
+      background: var(--ice);
+      padding: 22px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">B</span>
+        <span>
+          <span class="brand-name">BACKTRACK</span><br />
+          <span class="brand-school">{{ school['name'] if school else 'Billabong High International School, Noida' }}</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="{{ url_for('index') }}" class="nav-link">Lost &amp; Found</a>
+        <a href="{{ url_for('borrow_board') }}" class="nav-link">Borrow &amp; Pass On</a>
+        <a href="{{ url_for('student_portal') }}" class="nav-link">Student</a>
+        <a href="{{ url_for('staff_portal') }}" class="nav-link active">Staff</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if not staff %}
+      <section class="auth-wrap">
+        <div class="auth-card">
+          <div class="eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+          <h1 class="auth-title">Staff Portal</h1>
+          <p class="auth-sub">Sign in with your Staff ID or register with the school staff passcode.</p>
+
+          <div class="mode-tabs">
+            <a href="{{ url_for('staff_portal', mode='login') }}" class="mode-tab {% if mode != 'register' %}active{% endif %}">Staff Sign In</a>
+            <a href="{{ url_for('staff_portal', mode='register') }}" class="mode-tab {% if mode == 'register' %}active{% endif %}">Register Staff</a>
+          </div>
+
+          {% if mode == 'register' %}
+            <form action="{{ url_for('staff_portal') }}" method="POST">
+              <input type="hidden" name="action" value="register" />
+              <input type="hidden" name="mode" value="register" />
+
+              <div class="field">
+                <label for="staff_passcode">School Staff Passcode</label>
+                <div class="pw-wrap">
+                  <input id="staff_passcode" name="passcode" type="password" placeholder="Enter school staff passcode" required />
+                  <button type="button" class="toggle-pw-btn" data-target="staff_passcode" aria-label="Show passcode">Show</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="reg_staff_id">Staff ID</label>
+                <input id="reg_staff_id" name="staff_id" type="text" value="{{ form_staff_id or '' }}" placeholder="e.g. STF101" required />
+              </div>
+
+              <div class="field">
+                <label for="reg_staff_name">Full Name</label>
+                <input id="reg_staff_name" name="full_name" type="text" value="{{ form_name or '' }}" placeholder="Your full name" required />
+              </div>
+
+              <div class="field">
+                <label for="reg_staff_role">Role / Department</label>
+                <input id="reg_staff_role" name="role_title" type="text" value="{{ form_role or '' }}" placeholder="e.g. Coordinator, Admin Desk, Teacher" />
+              </div>
+
+              <div class="field">
+                <label for="reg_staff_pw">Create Password (min. 6 characters)</label>
+                <div class="pw-wrap">
+                  <input id="reg_staff_pw" name="password" type="password" minlength="6" required />
+                  <button type="button" class="toggle-pw-btn" data-target="reg_staff_pw" aria-label="Show password">Show</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="reg_staff_confirm">Confirm Password</label>
+                <div class="pw-wrap">
+                  <input id="reg_staff_confirm" name="confirm_password" type="password" minlength="6" required />
+                  <button type="button" class="toggle-pw-btn" data-target="reg_staff_confirm" aria-label="Show confirm password">Show</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gold">Create Staff Account</button>
+            </form>
+          {% else %}
+            <form action="{{ url_for('staff_portal') }}" method="POST">
+              <input type="hidden" name="action" value="login" />
+              <input type="hidden" name="mode" value="login" />
+
+              <div class="field">
+                <label for="login_staff_id">Staff ID</label>
+                <input id="login_staff_id" name="staff_id" type="text" value="{{ form_staff_id or '' }}" placeholder="Enter your Staff ID" required />
+              </div>
+
+              <div class="field">
+                <label for="login_staff_pw">Password</label>
+                <div class="pw-wrap">
+                  <input id="login_staff_pw" name="password" type="password" placeholder="Enter your password" required />
+                  <button type="button" class="toggle-pw-btn" data-target="login_staff_pw" aria-label="Show password">Show</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gold">Sign In as Staff</button>
+            </form>
+          {% endif %}
+
+          <div class="auth-footer">
+            <a href="{{ url_for('index') }}">&larr; Back to Home</a>
+            <a href="{{ url_for('student_portal') }}">Student Sign In &rarr;</a>
+          </div>
+        </div>
+      </section>
+    {% else %}
+      <section class="dash-wrap">
+        <!-- Staff Header -->
+        <div class="panel">
+          <div class="panel-header" style="margin-bottom: 0; border-bottom: 0; padding-bottom: 0;">
+            <div>
+              <div class="dark-eyebrow">{{ school['name'] if school else 'Billabong High International School, Noida' }}</div>
+              <h1 class="panel-title">Staff Desk — {{ staff['full_name'] or staff['staff_id'] }}</h1>
+              <div style="font-size: 13px; color: var(--muted);">
+                Staff ID: <strong>{{ staff['staff_id'] }}</strong> &bull; {{ staff['role_title'] or 'Staff' }}
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <a href="{{ url_for('index') }}" class="btn btn-outline">View Lost &amp; Found</a>
+              <a href="{{ url_for('borrow_board') }}" class="btn btn-outline">View Borrow &amp; Pass On</a>
+              <a href="{{ url_for('staff_logout') }}" class="btn btn-primary">Sign Out</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lost & Found Moderation -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="dark-eyebrow">Board Moderation</div>
+              <h2 class="panel-title">Lost &amp; Found Items ({{ items|length if items else 0 }})</h2>
+            </div>
+          </div>
+
+          {% if items and items|length > 0 %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Item</th>
+                    <th>Location &amp; Date</th>
+                    <th>Status</th>
+                    <th>Claimant</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in items %}
+                    <tr>
+                      <td><strong>{{ item['kind']|upper }}</strong></td>
+                      <td>{{ item['title'] }}<br /><span style="font-size: 12px; color: var(--muted);">{{ item['category'] }}</span></td>
+                      <td>{{ item['location'] or '—' }}<br /><span style="font-size: 12px; color: var(--muted);">{{ item['date_reported'] }}</span></td>
+                      <td><strong>{{ item['status']|upper }}</strong></td>
+                      <td>{{ item['claimant_name'] or '—' }} {% if item['claimant_admission'] %}({{ item['claimant_admission'] }}){% endif %}</td>
+                      <td>
+                        <div class="inline-actions">
+                          <form action="{{ url_for('staff_update_item_status', item_id=item['id']) }}" method="POST">
+                            <input type="hidden" name="action" value="returned" />
+                            <button type="submit" class="btn btn-secondary">Mark Returned</button>
+                          </form>
+                          <form action="{{ url_for('staff_update_item_status', item_id=item['id']) }}" method="POST">
+                            <input type="hidden" name="action" value="open" />
+                            <button type="submit" class="btn btn-outline">Reopen</button>
+                          </form>
+                          <form action="{{ url_for('staff_update_item_status', item_id=item['id']) }}" method="POST">
+                            <input type="hidden" name="action" value="delete" />
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty-box">No Lost &amp; Found entries logged yet.</div>
+          {% endif %}
+        </div>
+
+        <!-- Borrow & Pass On Moderation -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="dark-eyebrow">Peer Exchange Moderation</div>
+              <h2 class="panel-title">Borrow &amp; Pass On Listings ({{ borrow_posts|length if borrow_posts else 0 }})</h2>
+            </div>
+          </div>
+
+          {% if borrow_posts and borrow_posts|length > 0 %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Option</th>
+                    <th>Item</th>
+                    <th>Listed By</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for post in borrow_posts %}
+                    <tr>
+                      <td><strong>{{ 'Pass On' if post['post_type'] == 'pass_on' else 'Borrow' }}</strong></td>
+                      <td>{{ post['title'] }}</td>
+                      <td>{{ post['owner_name'] }} {% if post['owner_grade'] %}({{ post['owner_grade'] }}){% endif %}</td>
+                      <td>{{ post['status'] }}</td>
+                      <td>
+                        <form action="{{ url_for('staff_delete_borrow', post_id=post['id']) }}" method="POST">
+                          <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty-box">No Borrow &amp; Pass On listings posted yet.</div>
+          {% endif %}
+        </div>
+
+        <!-- Student Roster Management -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="dark-eyebrow">Student Accounts</div>
+              <h2 class="panel-title">Add Student Login</h2>
+            </div>
+          </div>
+
+          <form action="{{ url_for('staff_add_student') }}" method="POST" style="display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 10px; align-items: end; margin-bottom: 18px;">
+            <div>
+              <label style="font-size: 11px; font-weight: 700;">Admission No.</label>
+              <input name="admission_no" type="text" placeholder="BHIS202601" required />
+            </div>
+            <div>
+              <label style="font-size: 11px; font-weight: 700;">Full Name</label>
+              <input name="full_name" type="text" placeholder="Student Name" required />
+            </div>
+            <div>
+              <label style="font-size: 11px; font-weight: 700;">Grade &amp; Section</label>
+              <input name="grade_section" type="text" placeholder="Grade 10 A" />
+            </div>
+            <div>
+              <label style="font-size: 11px; font-weight: 700;">Temp Password</label>
+              <input name="temp_password" type="text" placeholder="Defaults to Admission No." />
+            </div>
+            <button type="submit" class="btn btn-primary">Add Student</button>
+          </form>
+
+          {% if students and students|length > 0 %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Admission No.</th>
+                    <th>Full Name</th>
+                    <th>Grade &amp; Section</th>
+                    <th>Password Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for s in students %}
+                    <tr>
+                      <td><strong>{{ s['admission_no'] }}</strong></td>
+                      <td>{{ s['full_name'] }}</td>
+                      <td>{{ s['grade_section'] or '—' }}</td>
+                      <td>{{ 'Temporary (change on login)' if s['must_change_password'] else 'Active' }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty-box">No student accounts registered yet.</div>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+  </main>
+
+  <script>
     document.querySelectorAll('.toggle-pw-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const input = document.getElementById(btn.dataset.target);
-            if (!input) return;
-            const show = input.type === 'password';
-            input.type = show ? 'text' : 'password';
-            btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-        });
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.getAttribute('data-target'));
+        if (!input) return;
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? 'Hide' : 'Show';
+        btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
     });
-
-    setMode("{{ 'register' if mode == 'register' else 'login' }}");
-</script>
+  </script>
 </body>
 </html>
